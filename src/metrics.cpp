@@ -128,4 +128,71 @@ bool Metrics::save_csv(const std::string& path) const {
     return true;
 }
 
+// save_comprehensive_csv writes both performance and wear metrics
+bool Metrics::save_comprehensive_csv(const std::string& path, double simulation_time) const {
+    std::filesystem::path file_path(path);
+    if (file_path.has_parent_path() && !file_path.parent_path().empty()) {
+        std::error_code ec;
+        std::filesystem::create_directories(file_path.parent_path(), ec);
+    }
+
+    std::ofstream out(path);
+    if (!out.is_open()) return false;
+
+    // Section 1: Summary metrics
+    out << "# SUMMARY METRICS\n";
+    out << "metric,value\n";
+    out << "simulation_time_s," << simulation_time << "\n";
+    out << "fairness_combined," << fairness_index() << "\n";
+    out << "fairness_throughput," << throughput_fairness_index() << "\n";
+    out << "fairness_latency," << latency_fairness_index() << "\n";
+    out << "num_users," << users() << "\n";
+    
+    // Calculate totals
+    size_t total_completed = 0;
+    uint64_t total_bytes = 0;
+    for (const auto& s : stats_) {
+        total_completed += s.completed;
+        total_bytes += s.bytes;
+    }
+    out << "total_requests," << total_completed << "\n";
+    out << "total_bytes," << total_bytes << "\n";
+    if (simulation_time > 0) {
+        out << "throughput_MBps," << (total_bytes / (1024.0 * 1024.0)) / simulation_time << "\n";
+    }
+    
+    // Section 2: Wear leveling metrics (if available)
+    if (wear_available_) {
+        out << "\n# WEAR LEVELING METRICS\n";
+        out << "metric,value\n";
+        out << "total_erases," << wear_metrics_.total_erases << "\n";
+        out << "min_erase_count," << wear_metrics_.min_erase_count << "\n";
+        out << "max_erase_count," << wear_metrics_.max_erase_count << "\n";
+        out << "avg_erase_count," << wear_metrics_.avg_erase_count << "\n";
+        out << "erase_variance," << wear_metrics_.erase_variance << "\n";
+        out << "erase_stddev," << wear_metrics_.erase_stddev << "\n";
+        out << "wear_cv," << wear_metrics_.wear_cv << "\n";
+        out << "erase_rate_per_s," << wear_metrics_.erase_rate << "\n";
+        out << "estimated_lifetime_s," << wear_metrics_.estimated_lifetime << "\n";
+        out << "num_blocks," << wear_metrics_.num_blocks << "\n";
+        out << "num_chips," << wear_metrics_.num_chips << "\n";
+        out << "hot_flip_detected," << wear_metrics_.hot_flip_detected << "\n";
+        out << "migration_count," << wear_metrics_.migration_count << "\n";
+        out << "chip_load_variance," << wear_metrics_.chip_load_variance << "\n";
+    }
+    
+    // Section 3: Per-user statistics
+    out << "\n# PER-USER STATISTICS\n";
+    out << "user_id,completed,avg_latency_s,avg_throughput_bytes_per_s,total_bytes\n";
+    for (size_t i = 0; i < stats_.size(); ++i) {
+        out << i << ","
+            << stats_[i].completed << ","
+            << avg_latency(static_cast<int>(i)) << ","
+            << avg_throughput_bytes_per_s(static_cast<int>(i)) << ","
+            << stats_[i].bytes << "\n";
+    }
+    
+    return true;
+}
+
 } // namespace ssd

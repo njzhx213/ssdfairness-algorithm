@@ -39,3 +39,14 @@ Thumbs.db
 # traces/competition/
 # traces/contention/
 
+# Large trace files (download separately)
+*.gz
+*.tar.gz
+traces/ssdtrace-00/
+traces/storage/
+traces/baleen/
+traces/converted/
+
+# Results subdirectories (generated)
+results/*/
+

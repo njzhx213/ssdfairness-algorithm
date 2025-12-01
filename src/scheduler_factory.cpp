@@ -21,6 +21,9 @@ std::unique_ptr<Scheduler> make_scheduler(const std::string& policy) {
         auto base = std::make_unique<WeightedFairScheduler>();
         return std::make_unique<StartGapScheduler>(std::move(base));
     }
+    if (policy == "wear" || policy == "wear-aware") {
+        return std::make_unique<WearAwareScheduler>();
+    }
     return nullptr;
 }
 } // namespace ssd

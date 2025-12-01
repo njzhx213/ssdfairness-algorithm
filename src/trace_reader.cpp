@@ -108,12 +108,14 @@ std::vector<Request> TraceReader::load_csv(const std::string& path) const {
     bool saw_data_line = false;
 
     auto append_request = [&requests](int uid, OpType op, double ts_seconds,
-                                      uint32_t size_bytes) {
+                                      uint32_t size_bytes, uint64_t lba = 0) {
         Request req{};
         req.user_id = uid;
         req.op = op;
         req.arrival_ts = ts_seconds;
         req.size_bytes = size_bytes;
+        req.lba = lba;
+        req.block_id = 0;
         req.start_ts = 0.0;
         req.finish_ts = 0.0;
         requests.push_back(req);
@@ -136,6 +138,22 @@ std::vector<Request> TraceReader::load_csv(const std::string& path) const {
             const std::string& process_id = tokens[1];
             int declared_uid = parse_user_id_field(tokens[2], current_line);
             OpType op = parse_op(tokens[3]);
+            // Parse address field (tokens[4]) as LBA
+            uint64_t lba = 0;
+            const std::string& addr_str = tokens[4];
+            if (!addr_str.empty()) {
+                try {
+                    // Handle hex (0x...) or decimal addresses
+                    if (addr_str.size() > 2 && addr_str[0] == '0' && 
+                        (addr_str[1] == 'x' || addr_str[1] == 'X')) {
+                        lba = std::stoull(addr_str, nullptr, 16);
+                    } else {
+                        lba = std::stoull(addr_str);
+                    }
+                } catch (...) {
+                    lba = 0; // Default to 0 if parsing fails
+                }
+            }
             uint32_t size_bytes = parse_size_field(tokens[5], current_line);
 
             auto [it, inserted] = process_user_ids.emplace(process_id, declared_uid);
@@ -146,7 +164,7 @@ std::vector<Request> TraceReader::load_csv(const std::string& path) const {
                                          std::to_string(it->second) + " vs " +
                                          std::to_string(declared_uid) + ")");
             }
-            append_request(declared_uid, op, ts_seconds, size_bytes);
+            append_request(declared_uid, op, ts_seconds, size_bytes, lba);
             return;
         }
 

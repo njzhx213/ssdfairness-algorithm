@@ -9,6 +9,24 @@
 
 namespace ssd {
 
+// Wear leveling metrics (integrated from WearMonitor)
+struct WearMetrics {
+    uint64_t total_erases = 0;
+    uint64_t min_erase_count = 0;
+    uint64_t max_erase_count = 0;
+    double avg_erase_count = 0.0;
+    double erase_variance = 0.0;
+    double erase_stddev = 0.0;
+    double wear_cv = 0.0;
+    double estimated_lifetime = -1.0;
+    double erase_rate = 0.0;
+    uint32_t num_blocks = 0;
+    uint32_t num_chips = 0;
+    uint64_t hot_flip_detected = 0;
+    uint64_t migration_count = 0;
+    double chip_load_variance = 0.0;
+};
+
 // Metrics collects per-user throughput and latency statistics.
 class Metrics {
 public:
@@ -36,9 +54,22 @@ public:
     double throughput_fairness_index() const;
     // latency_fairness_index returns Jain's fairness on inverse avg latency.
     double latency_fairness_index() const;
+    
+    // ===== Wear Leveling Metrics =====
+    
+    // Set wear metrics from WearAwareScheduler
+    void set_wear_metrics(const WearMetrics& wear) { wear_metrics_ = wear; wear_available_ = true; }
+    
+    // Get wear metrics
+    const WearMetrics& wear_metrics() const { return wear_metrics_; }
+    bool has_wear_metrics() const { return wear_available_; }
 
     // Writes per-user stats to CSV. Returns true on success.
+    // Now includes wear metrics if available.
     bool save_csv(const std::string& path) const;
+    
+    // Save comprehensive report (performance + wear)
+    bool save_comprehensive_csv(const std::string& path, double simulation_time) const;
 
 private:
     struct UserStats {
@@ -48,6 +79,8 @@ private:
     };
 
     std::vector<UserStats> stats_;
+    WearMetrics wear_metrics_;
+    bool wear_available_ = false;
 
     double jain_index(const std::vector<double>& values) const;
 };

@@ -1,6 +1,6 @@
 # SSD Fairness Simulator
 
-An educational C++17 simulator for experimenting with multi-tenant Solid-State Drive (SSD) schedulers. The simulator ingests trace files, feeds requests through pluggable scheduling policies, models a multi-channel SSD, and reports fairness/latency metrics.
+An educational C++17 simulator for experimenting with multi-tenant Solid-State Drive (SSD) schedulers. The simulator ingests trace files, feeds requests through pluggable scheduling policies, models a multi-channel SSD, and reports fairness/latency/wear metrics.
 
 ---
 
@@ -12,10 +12,11 @@ An educational C++17 simulator for experimenting with multi-tenant Solid-State D
 4. [Command-Line Interface](#command-line-interface)  
 5. [Trace Format](#trace-format)  
 6. [Scheduler Policies](#scheduler-policies)  
-7. [Simulation Internals](#simulation-internals)  
+7. [Wear Leveling](#wear-leveling)  
 8. [Metrics & Outputs](#metrics--outputs)  
-9. [Plotting](#plotting)  
-10. [Extending the Simulator](#extending-the-simulator)
+9. [Real-World Traces](#real-world-traces)  
+10. [Testing & Automation](#testing--automation)  
+11. [Extending the Simulator](#extending-the-simulator)
 
 ---
 
@@ -26,10 +27,9 @@ At a high level the simulator repeatedly:
 1. Reads a CSV trace containing `(timestamp, process_id, op, address, size)` rows.  
 2. Feeds requests into the selected scheduler policy.  
 3. Dispatches requests onto the SSD model as channels become free.  
-4. Records per-user metrics (latency, throughput) and Jain’s fairness index.  
-5. Optionally plots results using the helper scripts in `tools/`.
-
-This setup lets you compare fairness-focused schedulers (Round Robin, Deficit Round Robin, Weighted Fair Queuing, Start-Gap Fair Scheduling) under identical workloads.
+4. Records per-user metrics (latency, throughput) and Jain's fairness index.  
+5. Tracks wear leveling statistics (erase counts, variance, estimated lifetime).
+6. Optionally plots results using the helper scripts in `tools/`.
 
 ---
 
@@ -39,13 +39,14 @@ This setup lets you compare fairness-focused schedulers (Round Robin, Deficit Ro
 | ---- | ----------- |
 | `src/` | Implementations for the main driver, SSD model, schedulers, metrics, and utilities. |
 | `include/` | Public headers describing the simulator interfaces. |
-| `traces/` | Sample traces (e.g., `example.csv` and `synthetic.csv`). |
+| `traces/` | Sample traces and converted real-world traces. |
 | `tools/` | Optional helpers (`trace_gen.py`, `plot_results.py`). |
-| `scripts/` | Automation helpers (`generate_traces.py`, `run_matrix.py`). |
+| `scripts/` | Automation helpers and trace conversion scripts. |
 | `test_data/` | Generated traces used by tests and the automation harness. |
 | `tests/` | Lightweight C++ unit/integration tests built with CTest. |
+| `docs/` | Documentation for algorithms, wear leveling, and scenarios. |
+| `results/` | Output directory for simulation results. |
 | `run.sh` | Convenience script that builds, runs a trace, and performs plotting. |
-| `uml.puml` | PlantUML diagram summarizing the architecture. |
 
 ---
 
@@ -58,211 +59,342 @@ This setup lets you compare fairness-focused schedulers (Round Robin, Deficit Ro
 - Python 3 if you plan to generate traces or plot results  
 - (Optional) pandas, matplotlib, seaborn for plotting
 
-### Quick Start
-
-```bash
-./run.sh
-```
-
-`run.sh` performs the following:
-1. Configures and builds the simulator inside `build/`.  
-2. Generates a small demo workload (using `scripts/generate_traces.py`) into `traces/`.  
-3. Runs the simulator with the generated trace using the QFQ scheduler.  
-4. Attempts to plot results (skipped if the CSV lacks per-request data).
-
-### Manual Invocation
+### Linux/macOS Build
 
 ```bash
 mkdir -p build
 cd build
 cmake ..
 make -j$(nproc)
-./ssd-fairness --trace ../traces/example.csv --scheduler drr --quantum 8192
+```
+
+### Windows Build (Visual Studio)
+
+```powershell
+mkdir build
+cd build
+cmake ..
+cmake --build . --config Release
+```
+
+Or open `build/ssd-fairness.sln` in Visual Studio.
+
+### Quick Test
+
+```bash
+# Linux/macOS
+./build/ssd-fairness --trace traces/example.csv --scheduler rr
+
+# Windows
+.\build\Release\ssd-fairness.exe --trace traces\example.csv --scheduler rr
 ```
 
 ---
 
 ## Command-Line Interface
 
-`ssd-fairness [options]`
+```
+ssd-fairness [options]
+```
+
+### Basic Options
 
 | Option | Description |
 | ------ | ----------- |
-| `-t, --trace PATH` | CSV trace to load (`traces/example.csv` by default). |
-| `-s, --scheduler NAME` | Scheduler policy: `rr`, `drr`, `qfq`, `sgfs`. |
-| `-q, --quantum BYTES` | DRR quantum size; forwarded to schedulers that use it. |
-| `-u, --users N` | Override number of users; inferred from trace otherwise. |
-| `-c, --channels N` | Number of SSD channels (default 8). |
-| `-r, --read-bw MBPS` | Aggregate read bandwidth (default 2000 MB/s). |
-| `-w, --write-bw MBPS` | Aggregate write bandwidth (default 1200 MB/s). |
-| `-W, --weights CSV` | Comma-separated per-user weights (applied to WFQ/DRR). |
-| `-o, --results PATH` | Output path for the per-user summary CSV (`results/results.csv` default). |
-| `--sgfs-rotate N` | Rotate interval for SGFS (requests before remapping). |
-| `--sgfs-gap N` | Offset applied during each SGFS rotation. |
+| `-t, --trace PATH` | CSV trace to load (required). |
+| `-s, --scheduler NAME` | Scheduler policy (see below). |
+| `-o, --results PATH` | Output path for results CSV. |
+| `-q, --quantum BYTES` | DRR quantum size (default: 8192). |
+| `-u, --users N` | Override number of users. |
+| `-W, --weights CSV` | Comma-separated per-user weights. |
 
-Example:
+### SSD Configuration
+
+| Option | Description |
+| ------ | ----------- |
+| `-c, --channels N` | Number of SSD channels (default: 8). |
+| `-r, --read-bw MBPS` | Aggregate read bandwidth (default: 2000 MB/s). |
+| `-w, --write-bw MBPS` | Aggregate write bandwidth (default: 1200 MB/s). |
+
+### Wear Leveling Options (for `wear` scheduler)
+
+| Option | Description |
+| ------ | ----------- |
+| `--wear-blocks N` | Number of physical blocks (default: 1024). |
+| `--wear-pe-cycles N` | Max P/E cycles per block (default: 3000). |
+| `--wear-hot-threshold N` | Hot address write threshold (default: 10). |
+| `--wear-bias F` | Wear bias factor 0.0-1.0 (default: 0.5). |
+
+### Examples
 
 ```bash
-./build/ssd-fairness \
-  --trace traces/example.csv \
-  --scheduler sgfs \
-  --quantum 4096 \
-  --channels 16 \
-  --weights 1,1,2,4
+# Round Robin scheduler
+./ssd-fairness --trace traces/example.csv --scheduler rr
+
+# Deficit Round Robin with custom quantum
+./ssd-fairness --trace traces/example.csv --scheduler drr --quantum 16384
+
+# Quick Fair Queuing with weights
+./ssd-fairness --trace traces/example.csv --scheduler qfq --weights 1,2,1,1
+
+# FLIN (Fairness-aware Latency Interference Normalizer)
+./ssd-fairness --trace traces/example.csv --scheduler flin
+
+# Wear-Aware Scheduler
+./ssd-fairness --trace traces/example.csv --scheduler wear \
+    --wear-blocks 1024 --wear-pe-cycles 3000 --wear-bias 0.5
 ```
 
 ---
 
 ## Trace Format
 
-Traces are simple CSV files with a header row:
+### Standard CSV Format
 
-```
+```csv
 timestamp,process_id,user_id,type,address,size
-0,process1,0,READ,0xdeadbeef,4096
-...
+0,proc1,0,READ,0x1000,4096
+100,proc2,1,WRITE,0x2000,8192
 ```
 
-- `timestamp`: arrival time in **microseconds** since start of simulation.  
-- `process_id`: arbitrary string used for readability or debugging.  
-- `user_id`: integer tenant identifier.  
-- `type`: `READ` or `WRITE` (case-insensitive).  
-- `address`: unused by the current model but retained for compatibility.  
-- `size`: request size in bytes.
+| Column | Description |
+| ------ | ----------- |
+| `timestamp` | Arrival time in microseconds. |
+| `process_id` | Arbitrary process identifier. |
+| `user_id` | Integer tenant ID (0-based). |
+| `type` | `READ` or `WRITE` (case-insensitive). |
+| `address` | Logical block address (hex or decimal). |
+| `size` | Request size in bytes. |
 
-The parser also accepts the legacy 5-column format that omits `user_id`. In that case each unique `process_id` is automatically assigned a deterministic user ID (in order of first appearance).
+### Legacy 5-Column Format
 
-`util::load_trace_csv` converts timestamps to seconds, enforces consistent `(process_id, user_id)` pairs when provided, and sorts requests by `(arrival_ts, user_id)`.
+```csv
+timestamp,process_id,type,address,size
+```
 
-### Linux `blktrace` Input
-
-`util::load_trace_csv` also understands the textual output of `blkparse`/`blktrace`.  
-Provide the raw trace file (e.g., `traces/ssdtrace-sample`) and the loader will:
-
-- Inspect `Q` (queue) events to determine request arrivals.
-- Use the recorded timestamp directly (already in seconds).
-- Derive request size from the sector count (`+ <sectors>`) assuming 512-byte sectors.
-- Treat each `pid:[command]` combination as a distinct process and auto-assign user IDs, mirroring the legacy CSV behavior.
-
-Non-queue blktrace events (`I`, `D`, `C`, etc.) are ignored. This lets you feed SNIA or RocksDB traces captured with `blktrace` straight into the simulator without pre-converting to CSV.
+User IDs are auto-assigned based on unique `process_id` values.
 
 ---
 
 ## Scheduler Policies
 
-| Policy | File(s) | Description |
-| ------ | ------- | ----------- |
-| **RoundRobin** | `include/scheduler_impl.hpp` | Classic request-per-turn rotation among active users. |
-| **DeficitRoundRobin (DRR)** | `include/scheduler_impl.hpp` | Adds byte-level fairness by granting quanta to each user until its head request fits. Supports per-user weights. |
-| **WeightedFair (WFQ/QFQ)** | `include/scheduler_impl.hpp` | Approximates weighted fair queuing by tagging requests with virtual finish times and always selecting the smallest tag. |
-| **StartGap (SGFS)** | `include/scheduler_impl.hpp` | Wraps another scheduler (WFQ by default) and rotates logical user IDs to mimic spatial fair sharing across SSD channels. |
+| Policy | CLI Name | Description |
+| ------ | -------- | ----------- |
+| **Round Robin** | `rr` | Classic request-per-turn rotation among active users. |
+| **Deficit Round Robin** | `drr` | Byte-level fairness with quantum allocation. Supports weights. |
+| **Quick Fair Queuing** | `qfq` | Virtual time scheduling for weighted fairness. |
+| **FLIN** | `flin` | Slowdown-based fairness with read/write awareness. |
+| **Wear-Aware** | `wear` | FLIN + hot/cold data separation + wear leveling. |
 
-All schedulers implement the `Scheduler` interface:
+### Comparison
 
-```cpp
-class Scheduler {
- public:
-  virtual void set_users(int n) = 0;
-  virtual void set_weights(const std::vector<double>&);
-  virtual void set_quantum(double);
-  virtual void enqueue(const Request& r) = 0;
-  virtual std::optional<int> pick_user(double virtual_time) = 0;
-  virtual std::optional<Request> pop(int uid) = 0;
-  virtual bool empty() const = 0;
-};
-```
-
-Adding a new policy means subclassing `Scheduler` and wiring it into `main.cpp`.
+| Scheduler | Request Fairness | Byte Fairness | Latency Fairness | Wear Leveling |
+|-----------|------------------|---------------|------------------|---------------|
+| RR | ✅ Good | ⚠️ Poor | ⚠️ Poor | ❌ None |
+| DRR | ⚠️ Fair | ✅ Good | ⚠️ Poor | ❌ None |
+| QFQ | ⚠️ Fair | ✅ Good | ⚠️ Fair | ❌ None |
+| FLIN | ✅ Good | ✅ Good | ✅ Good | ❌ None |
+| WEAR | ✅ Good | ✅ Good | ✅ Good | ✅ Yes |
 
 ---
 
-## Simulation Internals
+## Wear Leveling
 
-1. **Event Loop**: `src/simulator.cpp` houses `ssd::Simulator`, which advances simulation time by repeatedly admitting arrivals, dispatching ready work, and processing completion events stored in `ssd::EventQueue`.
-2. **SSD Model**: `ssd::SSD` keeps track of per-channel availability via `ChannelState.free_at`. Dispatch time is `size / (per-channel BW)`, where per-channel bandwidth = aggregate BW / `num_channels`.
-3. **Metrics**: `ssd::Metrics` accumulates per-user latency, throughput, and request counts, then computes Jain’s fairness index over non-idle users.
-4. **Trace Loading**: `ssd::TraceReader` (`src/trace_reader.cpp`) encapsulates CSV/blktrace parsing with deterministic sorting for reuse in tests and scripts.
+The **Wear-Aware Scheduler** extends FLIN with SSD wear leveling capabilities:
 
-Key headers:
-- `include/events.hpp`: priority-queue wrapper used for device completions.  
-- `include/ssd.hpp`: SSD device contract.  
-- `include/metrics.hpp`: statistics collector interface.  
-- `include/types.hpp`: shared `Request`/`SimConfig` definitions.
+### Features
+
+1. **Hot/Cold Data Classification**: Uses EWMA to track write frequency per LBA.
+2. **Wear-Aware Block Allocation**: 
+   - Hot data → High-wear blocks (concentrate wear)
+   - Cold data → Low-wear blocks (spread wear)
+3. **Wear-Biased Scheduling**: Penalizes writes to highly-worn blocks.
+4. **Chip-Level Migration**: Balances load across flash chips.
+
+### Wear Metrics
+
+| Metric | Description |
+| ------ | ----------- |
+| Total Erases | Sum of all block erase operations. |
+| Min/Max Erase | Block with least/most erases. |
+| Wear Variance | Statistical variance of erase counts. |
+| Wear CV | Coefficient of variation (lower = more uniform). |
+| Est. Lifetime | Predicted remaining SSD lifespan. |
+
+### Example Output
+
+```
+=== Wear Leveling Statistics ===
+Total erases: 46043
+Min erase count: 40
+Max erase count: 56
+Avg erase count: 44.96
+Erase stddev: 2.89
+Wear CV: 0.064
+Est. remaining lifetime: 13320.9 time units
+================================
+```
 
 ---
 
 ## Metrics & Outputs
 
-After each run the simulator writes `results/results.csv` (or the path provided to `--results`) with per-user summaries:
-
-```
-user_id,completed,avg_latency_s,total_bytes
-0,500,0.000812,2097152
-1,500,0.000809,2097152
-```
-
-It also prints to stdout:
+### Console Output
 
 ```
 Simulation complete.
-Fairness Index: 0.994
-Throughput (MB/s): 820.4
-Average latency (s): 0.00081
-Results saved to results/results.csv
-Completed requests: 1000 in 1.22s
+Fairness Index (combined): 0.484037
+Fairness Index (throughput): 0.408198
+Fairness Index (latency): 0.559875
+Throughput (MB/s): 257.85
+Average latency (s): 0.0191
+Results saved to results/output.csv
+Completed requests: 50000 in 23.52s
 ```
 
-### Jain’s Fairness Index
+### Output Files
 
-`Metrics::fairness_index()` computes:
+| File | Description |
+| ---- | ----------- |
+| `results.csv` | Per-user summary (requests, latency, bytes). |
+| `results_wear.csv` | Wear leveling statistics. |
+| `results_comprehensive.csv` | Combined metrics in one file. |
+
+### Jain's Fairness Index
 
 ```
-(sum_i x_i)^2 / (n * sum_i x_i^2)
+Fairness = (Σ xi)² / (n × Σ xi²)
 ```
 
-where `x_i` is the throughput (bytes) for user `i`, and `n` counts only users that transferred at least one byte (idle users are ignored to avoid skew).
-
-If you need per-request latencies for plotting, extend `Metrics::save_csv` or instrument the event loop before completion to dump additional data.
+- Value ranges from 1/n (worst) to 1.0 (perfect fairness).
+- Computed separately for throughput and latency.
 
 ---
 
-## Plotting
+## Real-World Traces
 
-`run.sh` optionally calls `tools/plot_results.py`. The current CSV contains summarized per-user data, so plotting is skipped by default (the script expects per-request columns like `process_id` and `latency`). To enable plots:
+### Converting blktrace Format
 
-1. Modify `Metrics::save_csv` to emit per-request data.  
-2. Update or wrap `tools/plot_results.py` to match the new schema.  
-3. Re-run `./run.sh`.
+```bash
+python scripts/convert_ssdtrace.py traces/ssdtrace-00 \
+    --output traces/converted/ssdtrace.csv \
+    --max-requests 50000
+```
 
-The plotting script uses pandas/matplotlib/seaborn; install them via `pip install -r requirements.txt` (requirements file not yet provided).
+### Converting Meta Baleen/Tectonic Traces
+
+```bash
+python scripts/convert_baleen_trace.py traces/baleen/region1.csv \
+    --output traces/converted/baleen.csv \
+    --max-requests 50000
+```
+
+### Running with Real Traces
+
+```bash
+# Test with SSDTRACE
+./ssd-fairness --trace traces/converted/ssdtrace.csv --scheduler wear \
+    --results results/ssdtrace_wear.csv
+
+# Test with Baleen
+./ssd-fairness --trace traces/converted/baleen.csv --scheduler wear \
+    --results results/baleen_wear.csv
+```
 
 ---
 
 ## Testing & Automation
 
-- Build and run the tests: `cmake -S . -B build && cmake --build build && ctest --output-on-failure`. The lightweight harness exercises scheduler ordering, deficit accumulation, trace parsing, and the simulator event loop.
-- Deterministic workload traces live in `test_data/traces`; regenerate them with `python3 scripts/generate_traces.py --output-dir test_data/traces`.
-- Compare schedulers across all test traces with `python3 scripts/run_matrix.py --binary build/ssd-fairness --traces test_data/traces --output-dir results/matrix` (summary written to `results/matrix/summary.csv`).
+### Run Unit Tests
+
+```bash
+cd build
+ctest --output-on-failure
+```
+
+### Generate Synthetic Traces
+
+```bash
+# Basic traces
+python scripts/generate_traces.py --output-dir test_data/traces
+
+# Wear leveling test traces
+python scripts/generate_wear_traces.py --output-dir traces/wear
+```
+
+### Compare Schedulers
+
+```bash
+# Run all schedulers on a trace
+for sched in rr drr qfq flin wear; do
+    ./ssd-fairness --trace traces/example.csv --scheduler $sched \
+        --results results/example_${sched}.csv
+done
+```
+
+### Batch Testing
+
+```bash
+python scripts/run_matrix.py --binary build/ssd-fairness \
+    --traces test_data/traces --output-dir results/matrix
+```
 
 ---
 
 ## Extending the Simulator
 
-**Add a Scheduler**
-1. Create a new class in `include/scheduler_impl.hpp` or a dedicated file.  
-2. Implement the `Scheduler` contract.  
-3. Update `src/main.cpp` to recognize your scheduler via a CLI flag.  
-4. (Optional) Add a unit test or trace scenario showcasing the policy.
+### Add a New Scheduler
 
-**Change the SSD Model**
-1. Edit `include/ssd.hpp`/`src/ssd.cpp` to incorporate additional device behavior (e.g., queue depths, wear leveling).  
-2. Update calculations in `read_service_time_s` / `write_service_time_s`.  
-3. Ensure `SSD::dispatch` still returns accurate completion timestamps for the event queue.
+1. Create a new class in `include/scheduler_impl.hpp`:
 
-**Add Metrics**
-1. Extend `ssd::Metrics::UserStats` with new fields.  
-2. Update `on_finish`, `save_csv`, and any reporting code accordingly.  
-3. Adjust plotting scripts / downstream consumers to read the new columns.
+```cpp
+class MyScheduler : public Scheduler {
+public:
+    void set_users(int n) override;
+    void enqueue(const Request& r) override;
+    std::optional<int> pick_user(double now) override;
+    std::optional<Request> pop(int uid) override;
+    bool empty() const override;
+};
+```
+
+2. Register in `src/scheduler_factory.cpp`:
+
+```cpp
+if (policy == "my-scheduler") {
+    return std::make_unique<MyScheduler>(num_users);
+}
+```
+
+### Add New Metrics
+
+1. Extend `include/metrics.hpp` with new fields.
+2. Update `src/metrics.cpp` to compute and save them.
+3. Modify `src/simulator.cpp` to collect the data.
+
+### Change SSD Model
+
+Edit `include/ssd.hpp` and `src/ssd.cpp` to add:
+- Additional queue depths
+- Channel contention
+- Garbage collection overhead
+
+---
+
+## Documentation
+
+| Document | Description |
+| -------- | ----------- |
+| `docs/ALGORITHM_SELECTION.md` | Scheduler selection guide. |
+| `docs/WEAR_LEVELING.md` | Wear leveling implementation details. |
+| `docs/REAL_WORLD_TRACES.md` | Working with real trace data. |
+| `docs/SCENARIO_ANALYSIS.md` | Test scenario descriptions. |
+
+---
+
+## License
+
+This project is for educational purposes. See individual file headers for attribution.
 
 ---
 
@@ -270,8 +402,8 @@ The plotting script uses pandas/matplotlib/seaborn; install them via `pip instal
 
 Issues and pull requests are welcome. When contributing:
 
-1. Run `./run.sh` (or at minimum rebuild and exercise the simulator with a representative trace).  
-2. Include unit tests or trace-based reproductions where applicable.  
-3. Document new features in this README so others can discover them.
+1. Run tests and ensure they pass.
+2. Include documentation for new features.
+3. Follow the existing code style.
 
 Enjoy experimenting with SSD fairness algorithms!

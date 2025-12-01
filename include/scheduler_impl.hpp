@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scheduler.hpp"
+#include "wear_monitor.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -118,7 +119,7 @@ public:
     // FIX: Loop until at least one user can send to avoid deadlock when quantum < request_size
     std::optional<int> pick_user(double) override {
         if (queues_.empty()) return std::nullopt;
-        
+
         // Check if there are any pending requests
         bool has_pending = false;
         for (const auto& q : queues_) {
@@ -130,20 +131,20 @@ public:
         // Max iterations = max_request_size / quantum (safety limit to prevent infinite loop)
         constexpr int kMaxRounds = 1000;
         for (int round = 0; round < kMaxRounds; ++round) {
-            for (int i = 0; i < static_cast<int>(queues_.size()); ++i) {
-                int uid = (next_ + i) % queues_.size();
-                if (queues_[uid].empty()) continue;
+        for (int i = 0; i < static_cast<int>(queues_.size()); ++i) {
+            int uid = (next_ + i) % queues_.size();
+            if (queues_[uid].empty()) continue;
 
-                int64_t quantum = static_cast<int64_t>(quantum_ * weights_[uid]);
-                if (quantum <= 0) quantum = static_cast<int64_t>(quantum_);
-                deficit_[uid] += quantum;
+            int64_t quantum = static_cast<int64_t>(quantum_ * weights_[uid]);
+            if (quantum <= 0) quantum = static_cast<int64_t>(quantum_);
+            deficit_[uid] += quantum;
 
-                const Request& r = queues_[uid].front();
-                if (deficit_[uid] >= static_cast<int64_t>(r.size_bytes)) {
-                    next_ = (uid + 1) % queues_.size();
-                    detail::sched_debug("[drr pick] uid=", uid, " deficit=", deficit_[uid],
+            const Request& r = queues_[uid].front();
+            if (deficit_[uid] >= static_cast<int64_t>(r.size_bytes)) {
+                next_ = (uid + 1) % queues_.size();
+                detail::sched_debug("[drr pick] uid=", uid, " deficit=", deficit_[uid],
                                         " need=", r.size_bytes, " next=", next_, " rounds=", round + 1);
-                    return uid;
+                return uid;
                 }
             }
         }
@@ -388,7 +389,7 @@ public:
         // Otherwise, prioritize flows with HIGHER slowdowns to equalize
         int best_uid = -1;
         double best_score = -1.0;
-        
+
         for (int uid = 0; uid < static_cast<int>(flows_.size()); ++uid) {
             const FlowStats& flow = flows_[uid];
             if (flow.queue.empty()) continue;
@@ -532,6 +533,320 @@ public:
     void set_start_gap(int rotate_every, int gap) {
         rotate_every_ = std::max(1, rotate_every);
         gap_ = std::max(1, gap);
+    }
+};
+
+// WearAwareScheduler: Combines fairness scheduling with wear leveling
+// 
+// This scheduler extends FLIN's fairness-aware approach with wear-aware
+// block allocation and scheduling. It aims to:
+// 1. Maintain fairness across tenants (slowdown balancing)
+// 2. Separate hot and cold data to different blocks
+// 3. Balance wear across all blocks to extend SSD lifetime
+//
+// Key mechanisms:
+// - Hot/Cold classification using EWMA of write frequency
+// - Wear-aware block allocation (hot data to worn blocks, cold to fresh)
+// - Wear bias in user selection (penalize users targeting worn blocks)
+class WearAwareScheduler : public Scheduler {
+    struct FlowState {
+        std::deque<Request> queue;
+        
+        // FLIN-style statistics
+        double ewma_intensity = 0.0;
+        double ewma_read_ratio = 0.5;
+        uint64_t completed_requests = 0;
+        double total_service_time = 0.0;
+        double total_wait_time = 0.0;
+        double estimated_alone_rt = 0.001;
+        double estimated_slowdown = 1.0;
+        
+        // Wear tracking per flow
+        uint64_t total_writes = 0;
+        double avg_write_freq = 0.0;
+        double last_write_ts = 0.0;
+    };
+    
+    std::vector<FlowState> flows_;
+    WearMonitor wear_monitor_;
+    WearConfig wear_config_;
+    
+    // FLIN parameters
+    double intensity_alpha_ = 0.1;
+    double read_alpha_ = 0.1;
+    double slowdown_alpha_ = 0.05;
+    int warmup_requests_ = 10;
+    double fairness_threshold_ = 0.3;
+    
+    // Round-robin fallback
+    int next_rr_ = 0;
+    
+public:
+    explicit WearAwareScheduler(const WearConfig& config = WearConfig{})
+        : wear_config_(config)
+        , wear_monitor_(config)
+    {}
+    
+    void set_users(int n) override {
+        flows_.assign(std::max(n, 0), FlowState{});
+    }
+    
+    void set_wear_config(const WearConfig& config) {
+        wear_config_ = config;
+        wear_monitor_ = WearMonitor(config);
+    }
+    
+    void enqueue(const Request& r) override {
+        if (r.user_id < 0 || r.user_id >= static_cast<int>(flows_.size()))
+            return;
+        
+        auto& flow = flows_[r.user_id];
+        
+        // Update intensity EWMA
+        double dt = r.arrival_ts - (flow.queue.empty() ? 0.0 : flow.queue.back().arrival_ts);
+        if (dt > 0) {
+            double inst_intensity = 1.0 / dt;
+            flow.ewma_intensity = intensity_alpha_ * inst_intensity + 
+                                  (1.0 - intensity_alpha_) * flow.ewma_intensity;
+        }
+        
+        // Update read ratio EWMA
+        double is_read = (r.op == OpType::READ) ? 1.0 : 0.0;
+        flow.ewma_read_ratio = read_alpha_ * is_read + 
+                               (1.0 - read_alpha_) * flow.ewma_read_ratio;
+        
+        // Track writes for hot/cold classification
+        if (r.op == OpType::WRITE) {
+            wear_monitor_.record_write(r.lba, r.arrival_ts);
+            flow.total_writes++;
+            
+            // Update write frequency
+            if (flow.last_write_ts > 0) {
+                double write_dt = r.arrival_ts - flow.last_write_ts;
+                if (write_dt > 0) {
+                    double inst_freq = 1.0 / write_dt;
+                    flow.avg_write_freq = 0.1 * inst_freq + 0.9 * flow.avg_write_freq;
+                }
+            }
+            flow.last_write_ts = r.arrival_ts;
+        }
+        
+        // Make a mutable copy to potentially assign block
+        Request req = r;
+        
+        // For writes, assign a block based on hot/cold classification
+        if (req.op == OpType::WRITE) {
+            bool is_hot = wear_monitor_.is_hot_address(req.lba);
+            auto block = wear_monitor_.allocate_block(is_hot);
+            if (block) {
+                req.block_id = *block;
+            }
+        }
+        
+        flow.queue.push_back(req);
+        
+        detail::sched_debug("[wear enqueue] uid=", r.user_id, 
+                            " lba=", r.lba, " hot=", wear_monitor_.is_hot_address(r.lba),
+                            " block=", req.block_id);
+    }
+    
+    std::optional<int> pick_user(double now) override {
+        if (flows_.empty()) return std::nullopt;
+        
+        // Check if we need fairness intervention
+        bool needs_fairness = false;
+        double min_sd = std::numeric_limits<double>::infinity();
+        double max_sd = 0.0;
+        int active_flows = 0;
+        
+        for (int uid = 0; uid < static_cast<int>(flows_.size()); ++uid) {
+            auto& flow = flows_[uid];
+            if (flow.queue.empty()) continue;
+            active_flows++;
+            
+            // During warmup, use RR
+            if (flow.completed_requests < static_cast<uint64_t>(warmup_requests_)) {
+                needs_fairness = true;
+                break;
+            }
+            
+            min_sd = std::min(min_sd, flow.estimated_slowdown);
+            max_sd = std::max(max_sd, flow.estimated_slowdown);
+        }
+        
+        if (active_flows == 0) return std::nullopt;
+        
+        // Check slowdown fairness
+        if (max_sd > 0 && (min_sd / max_sd) < (1.0 - fairness_threshold_)) {
+            needs_fairness = true;
+        }
+        
+        // If fairness is already good, use RR
+        if (!needs_fairness) {
+            for (int i = 0; i < static_cast<int>(flows_.size()); ++i) {
+                int candidate = (next_rr_ + i) % flows_.size();
+                if (!flows_[candidate].queue.empty()) {
+                    next_rr_ = (candidate + 1) % flows_.size();
+                    return candidate;
+                }
+            }
+            return std::nullopt;
+        }
+        
+        // Main wear-aware fairness scheduling
+        int best_uid = -1;
+        double best_score = -std::numeric_limits<double>::infinity();
+        
+        for (int uid = 0; uid < static_cast<int>(flows_.size()); ++uid) {
+            auto& flow = flows_[uid];
+            if (flow.queue.empty()) continue;
+            
+            // Base score: slowdown factor (higher slowdown = higher priority)
+            double slowdown_factor = 1.0 + std::log1p(flow.estimated_slowdown);
+            
+            // Read preference (protect reads from write interference)
+            double read_boost = 1.0 + 0.5 * flow.ewma_read_ratio;
+            
+            // Wear bias: prefer users whose writes target less-worn blocks
+            double wear_bias = 1.0;
+            if (!flow.queue.empty() && flow.queue.front().op == OpType::WRITE) {
+                uint32_t block_id = flow.queue.front().block_id;
+                wear_bias = wear_monitor_.get_wear_bias(block_id);
+            }
+            
+            // Combined score
+            double score = slowdown_factor * read_boost * wear_bias;
+            
+            if (score > best_score) {
+                best_score = score;
+                best_uid = uid;
+            }
+        }
+        
+        if (best_uid < 0) return std::nullopt;
+        next_rr_ = (best_uid + 1) % flows_.size();
+        
+        detail::sched_debug("[wear pick] uid=", best_uid, " score=", best_score);
+        return best_uid;
+    }
+    
+    std::optional<Request> pop(int uid) override {
+        if (uid < 0 || uid >= static_cast<int>(flows_.size()) || flows_[uid].queue.empty())
+            return std::nullopt;
+        
+        Request req = flows_[uid].queue.front();
+        flows_[uid].queue.pop_front();
+        return req;
+    }
+    
+    bool empty() const override {
+        for (const auto& f : flows_)
+            if (!f.queue.empty()) return false;
+        return true;
+    }
+    
+    void on_request_finished(const Request& req) override {
+        if (req.user_id < 0 || req.user_id >= static_cast<int>(flows_.size()))
+            return;
+        
+        auto& flow = flows_[req.user_id];
+        
+        double latency = req.finish_ts - req.arrival_ts;
+        double service_time = req.finish_ts - req.start_ts;
+        double wait_time = req.start_ts - req.arrival_ts;
+        
+        flow.total_service_time += service_time;
+        flow.total_wait_time += wait_time;
+        flow.completed_requests++;
+        
+        // Update estimated alone RT (service time only, no contention)
+        flow.estimated_alone_rt = slowdown_alpha_ * service_time +
+                                  (1.0 - slowdown_alpha_) * flow.estimated_alone_rt;
+        
+        // Update estimated slowdown
+        if (flow.estimated_alone_rt > 0) {
+            double inst_slowdown = latency / flow.estimated_alone_rt;
+            flow.estimated_slowdown = slowdown_alpha_ * inst_slowdown +
+                                      (1.0 - slowdown_alpha_) * flow.estimated_slowdown;
+        }
+        
+        // For writes, simulate block page write and potential erase
+        if (req.op == OpType::WRITE) {
+            // Calculate number of pages written based on request size
+            // Use configured page_size (default 4096 = 4KB)
+            uint32_t page_size = wear_config_.page_size > 0 ? wear_config_.page_size : 4096;
+            uint32_t pages_written = (req.size_bytes + page_size - 1) / page_size;
+            if (pages_written == 0) pages_written = 1;
+            
+            // DEBUG: Print first few writes to verify
+            static int debug_count = 0;
+            if (debug_count < 5) {
+                std::cerr << "[DEBUG WRITE] size=" << req.size_bytes 
+                          << " pages=" << pages_written 
+                          << " block=" << req.block_id
+                          << " pages_per_block=" << wear_config_.pages_per_block
+                          << std::endl;
+                debug_count++;
+            }
+            
+            // Write pages and check for block fills
+            for (uint32_t i = 0; i < pages_written; ++i) {
+                wear_monitor_.write_page(req.block_id);
+                
+                // Check if block is full after each page write
+                const auto& block_stats = wear_monitor_.get_block_stats(req.block_id);
+                if (block_stats.valid_pages >= wear_config_.pages_per_block) {
+                    wear_monitor_.record_erase(req.block_id, req.finish_ts);
+                    // DEBUG: Print erase events
+                    static int erase_debug = 0;
+                    if (erase_debug < 10) {
+                        std::cerr << "[DEBUG ERASE] block=" << req.block_id 
+                                  << " total_erases=" << wear_monitor_.total_erases()
+                                  << std::endl;
+                        erase_debug++;
+                    }
+                }
+            }
+        }
+        
+        // For reads, track chip load for migration decisions
+        if (req.op == OpType::READ) {
+            wear_monitor_.record_read(req.block_id);
+            
+            // Check for migration opportunity (read-intensive data to less loaded chip)
+            auto migration_target = wear_monitor_.suggest_migration(req.block_id);
+            if (migration_target) {
+                wear_monitor_.execute_migration(req.block_id, *migration_target);
+            }
+        }
+    }
+    
+    // ===== Wear statistics accessors =====
+    
+    const WearMonitor& wear_monitor() const { return wear_monitor_; }
+    
+    double get_wear_variance() const {
+        return wear_monitor_.get_wear_variance();
+    }
+    
+    double get_wear_stddev() const {
+        return wear_monitor_.get_wear_stddev();
+    }
+    
+    double get_average_erase_count() const {
+        return wear_monitor_.get_average_erase_count();
+    }
+    
+    uint64_t get_max_erase_count() const {
+        return wear_monitor_.get_max_erase_count();
+    }
+    
+    uint64_t get_min_erase_count() const {
+        return wear_monitor_.get_min_erase_count();
+    }
+    
+    double estimate_remaining_lifetime(double elapsed_time) const {
+        return wear_monitor_.estimate_remaining_lifetime(elapsed_time);
     }
 };
 

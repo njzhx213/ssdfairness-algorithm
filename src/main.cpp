@@ -2,6 +2,7 @@
 // Main simulation driver for the SSD fairness scheduling simulator.
 
 #include "scheduler_factory.hpp"
+#include "scheduler_impl.hpp"
 #include "simulator.hpp"
 #include "trace_reader.hpp"
 
@@ -175,7 +176,7 @@ std::string select_algorithm(const WorkloadProfile& profile, bool has_weights = 
 
 int main(int argc, char** argv) {
     std::string trace_path = "traces/example.csv";
-    std::string policy_str = "qfq"; // rr, drr, qfq, sgfs, auto
+    std::string policy_str = "qfq"; // rr, drr, qfq, sgfs, wear, auto
     std::string goal_str;  // Fairness goal: request, byte, latency, slowdown
     double quantum = 4096.0;
     std::string weights_str;
@@ -186,6 +187,12 @@ int main(int argc, char** argv) {
     int sgfs_rotate_every = 200;
     int sgfs_gap = 1;
     std::string results_path = "results/results.csv";
+    
+    // Wear-aware scheduling options
+    int wear_num_blocks = 1024;
+    int wear_max_pe_cycles = 3000;
+    int wear_hot_threshold = 10;
+    double wear_bias_strength = 0.5;
 
     static option longopts[] = {
         {"trace", required_argument, 0, 't'},
@@ -200,6 +207,11 @@ int main(int argc, char** argv) {
         {"results", required_argument, 0, 'o'},
         {"sgfs-rotate", required_argument, 0, 0},
         {"sgfs-gap", required_argument, 0, 0},
+        // Wear-aware options
+        {"wear-blocks", required_argument, 0, 0},
+        {"wear-pe-cycles", required_argument, 0, 0},
+        {"wear-hot-threshold", required_argument, 0, 0},
+        {"wear-bias", required_argument, 0, 0},
         {0,0,0,0}
     };
 
@@ -220,6 +232,14 @@ int main(int argc, char** argv) {
             sgfs_rotate_every = atoi(optarg);
         } else if (opt == 0 && std::string(longopts[long_index].name) == "sgfs-gap") {
             sgfs_gap = atoi(optarg);
+        } else if (opt == 0 && std::string(longopts[long_index].name) == "wear-blocks") {
+            wear_num_blocks = atoi(optarg);
+        } else if (opt == 0 && std::string(longopts[long_index].name) == "wear-pe-cycles") {
+            wear_max_pe_cycles = atoi(optarg);
+        } else if (opt == 0 && std::string(longopts[long_index].name) == "wear-hot-threshold") {
+            wear_hot_threshold = atoi(optarg);
+        } else if (opt == 0 && std::string(longopts[long_index].name) == "wear-bias") {
+            wear_bias_strength = atof(optarg);
         }
     }
 
@@ -316,6 +336,26 @@ int main(int argc, char** argv) {
         std::cerr << "Unknown scheduler policy: " << policy_str << "\n";
         return 1;
     }
+    
+    // Configure WearAwareScheduler if selected
+    if (policy_str == "wear" || policy_str == "wear-aware") {
+        auto* wear_sched = dynamic_cast<ssd::WearAwareScheduler*>(scheduler.get());
+        if (wear_sched) {
+            ssd::WearConfig wear_cfg;
+            wear_cfg.num_blocks = static_cast<uint32_t>(wear_num_blocks);
+            wear_cfg.max_pe_cycles = static_cast<uint32_t>(wear_max_pe_cycles);
+            wear_cfg.hot_threshold = static_cast<uint32_t>(wear_hot_threshold);
+            wear_cfg.wear_bias_strength = wear_bias_strength;
+            wear_sched->set_wear_config(wear_cfg);
+            
+            std::cout << "=== Wear-Aware Scheduler ===\n";
+            std::cout << "Blocks: " << wear_num_blocks << "\n";
+            std::cout << "Max P/E cycles: " << wear_max_pe_cycles << "\n";
+            std::cout << "Hot threshold: " << wear_hot_threshold << "\n";
+            std::cout << "Wear bias: " << wear_bias_strength << "\n";
+            std::cout << "============================\n\n";
+        }
+    }
 
     ssd::Simulator simulator(opts);
     auto result = simulator.run(std::move(scheduler), trace);
@@ -338,6 +378,41 @@ int main(int argc, char** argv) {
     std::cout << "Fairness Index (combined): " << result.metrics.fairness_index() << "\n";
     std::cout << "Fairness Index (throughput): " << result.metrics.throughput_fairness_index() << "\n";
     std::cout << "Fairness Index (latency): " << result.metrics.latency_fairness_index() << "\n";
+    
+    // Print wear statistics if available
+    if (result.wear_stats.available) {
+        std::cout << "\n=== Wear Leveling Statistics ===\n";
+        std::cout << "Total erases: " << result.wear_stats.total_erases << "\n";
+        std::cout << "Min erase count: " << result.wear_stats.min_erase_count << "\n";
+        std::cout << "Max erase count: " << result.wear_stats.max_erase_count << "\n";
+        std::cout << "Avg erase count: " << result.wear_stats.avg_erase_count << "\n";
+        std::cout << "Erase stddev: " << result.wear_stats.erase_stddev << "\n";
+        std::cout << "Wear CV: " << result.wear_stats.wear_cv << "\n";
+        if (result.wear_stats.estimated_lifetime > 0) {
+            std::cout << "Est. remaining lifetime: " << result.wear_stats.estimated_lifetime << " time units\n";
+        }
+        if (result.wear_stats.hot_flip_detected > 0) {
+            std::cout << "Hot-flip attacks detected: " << result.wear_stats.hot_flip_detected << "\n";
+        }
+        // Chip parallelism stats
+        if (result.wear_stats.num_chips > 1) {
+            std::cout << "--- Chip Parallelism ---\n";
+            std::cout << "Num chips: " << result.wear_stats.num_chips << "\n";
+            std::cout << "Migrations: " << result.wear_stats.migration_count << "\n";
+            std::cout << "Chip load variance: " << result.wear_stats.chip_load_variance << "\n";
+        }
+        std::cout << "================================\n";
+        
+        // Wear stats saved to separate CSV
+        std::string wear_path = results_path;
+        auto pos = wear_path.rfind('.');
+        if (pos != std::string::npos) {
+            wear_path.insert(pos, "_wear");
+        } else {
+            wear_path += "_wear.csv";
+        }
+        std::cout << "Wear stats saved to " << wear_path << "\n";
+    }
     std::cout << "Throughput (MB/s): " << throughput_MBps << "\n";
     std::cout << "Average latency (s): " << avg_latency << "\n";
     std::cout << "Results saved to " << results_path << "\n";

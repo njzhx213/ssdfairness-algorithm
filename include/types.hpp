@@ -12,6 +12,11 @@ struct Request {
   OpType op;
   double arrival_ts;    // seconds
   uint32_t size_bytes;  // request size (bytes)
+  
+  // Logical address for wear-aware scheduling
+  uint64_t lba{0};      // logical block address
+  uint32_t block_id{0}; // physical block (set by FTL)
+  
   // runtime:
   double start_ts{0.0};
   double finish_ts{0.0};
