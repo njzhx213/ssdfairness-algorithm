@@ -50,11 +50,22 @@ struct WearStats {
     void save_csv(const std::string& path) const;
 };
 
+// Slowdown fairness statistics (for FLIN and WEAR schedulers)
+struct SlowdownStats {
+    bool available = false;
+    double min_slowdown = 1.0;
+    double max_slowdown = 1.0;
+    double avg_slowdown = 1.0;
+    double slowdown_fairness = 1.0;  // min/max, range [0,1], higher is better
+    std::vector<double> per_user_slowdowns;
+};
+
 struct SimulationResult {
     Metrics metrics;
     double finished_at = 0.0;
     size_t completed_requests = 0;
-    WearStats wear_stats;  // Wear leveling stats (if applicable)
+    WearStats wear_stats;       // Wear leveling stats (if applicable)
+    SlowdownStats slowdown_stats; // Slowdown fairness stats (for FLIN/WEAR)
 };
 
 // Simulator owns the event loop that drives requests through the device and

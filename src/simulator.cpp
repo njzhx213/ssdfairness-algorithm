@@ -199,6 +199,30 @@ SimulationResult Simulator::run(std::unique_ptr<Scheduler> scheduler,
     wm.chip_load_variance = wear_stats.chip_load_variance;
     metrics.set_wear_metrics(wm);
     
+    // Collect slowdown fairness statistics
+    SlowdownStats slowdown_stats;
+    
+    // Try to get slowdown stats from WearAwareScheduler first
+    if (wear_sched) {
+        slowdown_stats.available = true;
+        slowdown_stats.min_slowdown = wear_sched->get_min_slowdown();
+        slowdown_stats.max_slowdown = wear_sched->get_max_slowdown();
+        slowdown_stats.avg_slowdown = wear_sched->get_avg_slowdown();
+        slowdown_stats.slowdown_fairness = wear_sched->get_slowdown_fairness();
+        slowdown_stats.per_user_slowdowns = wear_sched->get_per_user_slowdowns();
+    } else {
+        // Try FlinScheduler
+        auto* flin_sched = dynamic_cast<FlinScheduler*>(scheduler.get());
+        if (flin_sched) {
+            slowdown_stats.available = true;
+            slowdown_stats.min_slowdown = flin_sched->get_min_slowdown();
+            slowdown_stats.max_slowdown = flin_sched->get_max_slowdown();
+            slowdown_stats.avg_slowdown = flin_sched->get_avg_slowdown();
+            slowdown_stats.slowdown_fairness = flin_sched->get_slowdown_fairness();
+            slowdown_stats.per_user_slowdowns = flin_sched->get_per_user_slowdowns();
+        }
+    }
+    
     // Save results
     if (opts_.write_results && !opts_.results_path.empty()) {
         // Save comprehensive CSV with all metrics
@@ -227,7 +251,7 @@ SimulationResult Simulator::run(std::unique_ptr<Scheduler> scheduler,
         }
     }
 
-    return SimulationResult{std::move(metrics), now, completed, wear_stats};
+    return SimulationResult{std::move(metrics), now, completed, wear_stats, slowdown_stats};
 }
 
 } // namespace ssd

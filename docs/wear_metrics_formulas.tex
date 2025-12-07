@@ -1,0 +1,57 @@
+\documentclass[12pt,border=10pt]{standalone}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+
+\begin{document}
+
+\begin{minipage}{0.9\textwidth}
+
+\section*{\color{blue}Wear Metrics}
+
+\vspace{1em}
+
+\textbf{Metric 1 --- Max-Min Erase Difference ($\Delta$)}
+\begin{equation*}
+\Delta = \max_{i} E_i - \min_{i} E_i
+\end{equation*}
+
+\vspace{1em}
+
+\textbf{Metric 2 --- Variance of Erase Counts}
+\begin{equation*}
+\text{Var}(E) = \frac{1}{N} \sum_{i=1}^{N} (E_i - \mu)^2
+\end{equation*}
+
+\vspace{1em}
+
+\textbf{Metric 3 --- Slowdown Fairness}
+\begin{equation*}
+F = \frac{\min_{i} S_i}{\max_{i} S_i}
+\end{equation*}
+
+\vspace{1em}
+
+\textbf{Metric 4 --- Estimated Remaining Lifetime}
+\begin{equation*}
+L = \frac{P_{\max} - \max_{i} E_i}{R_{\text{erase}}}
+\end{equation*}
+where $R_{\text{erase}} = \dfrac{\text{Total\_Erases}}{\text{Elapsed\_Time}}$
+
+\vspace{1em}
+
+\textbf{Metric 5 --- Coefficient of Variation (CV)}
+\begin{equation*}
+CV = \frac{\sigma(E)}{\mu(E)} = \frac{\sqrt{\text{Var}(E)}}{\bar{E}}
+\end{equation*}
+
+\end{minipage}
+
+\end{document}
+
+
+
+
+
+
+

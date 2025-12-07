@@ -379,6 +379,16 @@ int main(int argc, char** argv) {
     std::cout << "Fairness Index (throughput): " << result.metrics.throughput_fairness_index() << "\n";
     std::cout << "Fairness Index (latency): " << result.metrics.latency_fairness_index() << "\n";
     
+    // Print slowdown fairness if available (FLIN/WEAR schedulers)
+    if (result.slowdown_stats.available) {
+        std::cout << "\n=== Slowdown Fairness (FLIN) ===\n";
+        std::cout << "Min slowdown: " << result.slowdown_stats.min_slowdown << "\n";
+        std::cout << "Max slowdown: " << result.slowdown_stats.max_slowdown << "\n";
+        std::cout << "Avg slowdown: " << result.slowdown_stats.avg_slowdown << "\n";
+        std::cout << "Slowdown Fairness (min/max): " << result.slowdown_stats.slowdown_fairness << "\n";
+        std::cout << "================================\n";
+    }
+    
     // Print wear statistics if available
     if (result.wear_stats.available) {
         std::cout << "\n=== Wear Leveling Statistics ===\n";

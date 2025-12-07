@@ -456,6 +456,57 @@ public:
                                     + slowdown_alpha_ * instant_slowdown;
         }
     }
+    
+    // === Slowdown Fairness Metrics ===
+    
+    double get_min_slowdown() const {
+        double min_sd = std::numeric_limits<double>::max();
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                min_sd = std::min(min_sd, flow.estimated_slowdown);
+            }
+        }
+        return (min_sd == std::numeric_limits<double>::max()) ? 1.0 : min_sd;
+    }
+    
+    double get_max_slowdown() const {
+        double max_sd = 0.0;
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                max_sd = std::max(max_sd, flow.estimated_slowdown);
+            }
+        }
+        return (max_sd == 0.0) ? 1.0 : max_sd;
+    }
+    
+    double get_avg_slowdown() const {
+        double sum = 0.0;
+        int count = 0;
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                sum += flow.estimated_slowdown;
+                count++;
+            }
+        }
+        return (count > 0) ? sum / count : 1.0;
+    }
+    
+    // Slowdown Fairness = min(slowdown) / max(slowdown)
+    // Range: 0.0 (unfair) to 1.0 (perfectly fair)
+    double get_slowdown_fairness() const {
+        double min_sd = get_min_slowdown();
+        double max_sd = get_max_slowdown();
+        return (max_sd > 0) ? min_sd / max_sd : 1.0;
+    }
+    
+    // Get per-user slowdowns for detailed analysis
+    std::vector<double> get_per_user_slowdowns() const {
+        std::vector<double> slowdowns;
+        for (const auto& flow : flows_) {
+            slowdowns.push_back(flow.estimated_slowdown);
+        }
+        return slowdowns;
+    }
 };
 
 // StartGapScheduler rotates logical-to-physical user mapping to simulate SGFS.
@@ -847,6 +898,56 @@ public:
     
     double estimate_remaining_lifetime(double elapsed_time) const {
         return wear_monitor_.estimate_remaining_lifetime(elapsed_time);
+    }
+    
+    // ===== Slowdown Fairness Metrics =====
+    
+    double get_min_slowdown() const {
+        double min_sd = std::numeric_limits<double>::max();
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                min_sd = std::min(min_sd, flow.estimated_slowdown);
+            }
+        }
+        return (min_sd == std::numeric_limits<double>::max()) ? 1.0 : min_sd;
+    }
+    
+    double get_max_slowdown() const {
+        double max_sd = 0.0;
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                max_sd = std::max(max_sd, flow.estimated_slowdown);
+            }
+        }
+        return (max_sd == 0.0) ? 1.0 : max_sd;
+    }
+    
+    double get_avg_slowdown() const {
+        double sum = 0.0;
+        int count = 0;
+        for (const auto& flow : flows_) {
+            if (flow.completed_requests >= 10) {
+                sum += flow.estimated_slowdown;
+                count++;
+            }
+        }
+        return (count > 0) ? sum / count : 1.0;
+    }
+    
+    // Slowdown Fairness = min(slowdown) / max(slowdown)
+    // Range: 0.0 (unfair) to 1.0 (perfectly fair)
+    double get_slowdown_fairness() const {
+        double min_sd = get_min_slowdown();
+        double max_sd = get_max_slowdown();
+        return (max_sd > 0) ? min_sd / max_sd : 1.0;
+    }
+    
+    std::vector<double> get_per_user_slowdowns() const {
+        std::vector<double> slowdowns;
+        for (const auto& flow : flows_) {
+            slowdowns.push_back(flow.estimated_slowdown);
+        }
+        return slowdowns;
     }
 };
 
