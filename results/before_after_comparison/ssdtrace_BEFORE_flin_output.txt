@@ -1,0 +1,8 @@
+Simulation complete.
+Fairness Index (combined): 0.420613
+Fairness Index (throughput): 0.408198
+Fairness Index (latency): 0.433028
+Throughput (MB/s): 257.851
+Average latency (s): 0.020553
+Results saved to results\before_after_comparison\ssdtrace_BEFORE_flin.csv
+Completed requests: 50000 in 23.5252s

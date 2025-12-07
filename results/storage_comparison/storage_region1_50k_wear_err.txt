@@ -1,0 +1,15 @@
+[DEBUG WRITE] size=8388608 pages=2048 block=0 pages_per_block=256
+[DEBUG ERASE] block=0 total_erases=1
+[DEBUG ERASE] block=0 total_erases=2
+[DEBUG ERASE] block=0 total_erases=3
+[DEBUG ERASE] block=0 total_erases=4
+[DEBUG ERASE] block=0 total_erases=5
+[DEBUG ERASE] block=0 total_erases=6
+[DEBUG ERASE] block=0 total_erases=7
+[DEBUG ERASE] block=0 total_erases=8
+[DEBUG WRITE] size=8388608 pages=2048 block=1 pages_per_block=256
+[DEBUG ERASE] block=1 total_erases=9
+[DEBUG ERASE] block=1 total_erases=10
+[DEBUG WRITE] size=8388608 pages=2048 block=2 pages_per_block=256
+[DEBUG WRITE] size=8388608 pages=2048 block=3 pages_per_block=256
+[DEBUG WRITE] size=8388608 pages=2048 block=4 pages_per_block=256

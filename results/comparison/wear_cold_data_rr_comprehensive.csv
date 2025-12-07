@@ -1,0 +1,17 @@
+# SUMMARY METRICS
+metric,value
+simulation_time_s,0.00645271
+fairness_combined,0.999831
+fairness_throughput,1
+fairness_latency,0.999661
+num_users,4
+total_requests,2000
+total_bytes,8192000
+throughput_MBps,1210.73
+
+# PER-USER STATISTICS
+user_id,completed,avg_latency_s,avg_throughput_bytes_per_s,total_bytes
+0,500,3.2043e-05,1.27828e+08,2048000
+1,500,3.34633e-05,1.22403e+08,2048000
+2,500,3.24012e-05,1.26415e+08,2048000
+3,500,3.19201e-05,1.2832e+08,2048000

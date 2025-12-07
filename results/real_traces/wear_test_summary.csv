@@ -1,0 +1,13 @@
+Fairness Index (combined),Fairness Index (throughput),Fairness Index (latency),Total erases,Min erase count,Max erase count,Avg erase count,Erase stddev,Wear CV,Est. remaining lifetime,Num chips,Migrations,Chip load variance,Throughput_MBps,trace,scheduler
+0.484037,0.408198,0.559875,4972,3,185,4.85547,6.42403,1.32305,13.3193,4,12,316388,257.851,ssdtrace,wear
+0.482535,0.408198,0.556871,,,,,,,,,,,257.851,ssdtrace,rr
+0.420613,0.408198,0.433028,,,,,,,,,,,257.851,ssdtrace,flin
+0.138266,0.00326455,0.273267,46043,40,56,44.9639,2.88816,0.0642329,13320.9,4,12,38137.7,0.829813,baleen_region1,wear
+0.138266,0.00326455,0.273267,,,,,,,,,,,0.829813,baleen_region1,rr
+0.138266,0.00326455,0.273267,,,,,,,,,,,0.829813,baleen_region1,flin
+0.0516494,0.0855511,0.0177478,31166,26,40,30.4355,2.60066,0.0854481,14918.6,4,13,67996600.0,0.9059,baleen_region4,wear
+0.0516504,0.0855511,0.0177497,,,,,,,,,,,0.9059,baleen_region4,rr
+0.0516504,0.0855511,0.0177498,,,,,,,,,,,0.9059,baleen_region4,flin
+0.0587679,0.110837,0.00669882,34574,29,53,33.7637,3.93189,0.116453,12093.1,4,13,67264400.0,0.951923,baleen_region5,wear
+0.0587679,0.110837,0.00669882,,,,,,,,,,,0.951923,baleen_region5,rr
+0.0587679,0.110837,0.00669882,,,,,,,,,,,0.951923,baleen_region5,flin

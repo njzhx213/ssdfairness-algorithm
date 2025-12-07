@@ -1,0 +1,15 @@
+metric,value,description
+total_erases,34088,Total block erase operations
+min_erase_count,30,Minimum erases on any block
+max_erase_count,50,Maximum erases on any block
+avg_erase_count,33.2891,Average erases per block
+erase_variance,5.77972,Variance of erase counts (lower=better)
+erase_stddev,2.40411,Standard deviation of erase counts
+wear_cv,0.0722191,Coefficient of variation (stddev/mean)
+erase_rate_per_s,1.74701,Erases per second
+estimated_lifetime_s,1688.6,Estimated remaining lifetime (seconds)
+num_blocks,1024,Number of physical blocks
+num_chips,4,Number of chips/channels
+hot_flip_detected,0,Hot-flip attacks detected
+migration_count,13,Block migrations performed
+chip_load_variance,6.67999e+07,Variance of chip loads

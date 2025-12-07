@@ -1,0 +1,8 @@
+Simulation complete.
+Fairness Index (combined): 0.138266
+Fairness Index (throughput): 0.00326455
+Fairness Index (latency): 0.273267
+Throughput (MB/s): 0.829813
+Average latency (s): 0.0164453
+Results saved to results\before_after_comparison\baleen_BEFORE_flin.csv
+Completed requests: 50000 in 208333s

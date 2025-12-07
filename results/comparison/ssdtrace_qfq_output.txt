@@ -1,0 +1,8 @@
+Simulation complete.
+Fairness Index (combined): 0.47507
+Fairness Index (throughput): 0.408198
+Fairness Index (latency): 0.541942
+Throughput (MB/s): 257.851
+Average latency (s): 0.019532
+Results saved to results\comparison\ssdtrace_qfq.csv
+Completed requests: 50000 in 23.5252s

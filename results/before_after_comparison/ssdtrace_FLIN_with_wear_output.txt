@@ -1,0 +1,23 @@
+Simulation complete.
+Fairness Index (combined): 0.420613
+Fairness Index (throughput): 0.408198
+Fairness Index (latency): 0.433028
+
+=== Wear Leveling Statistics ===
+Total erases: 4985
+Min erase count: 0
+Max erase count: 13
+Avg erase count: 4.86816
+Erase stddev: 3.81419
+Wear CV: 0.783497
+Est. remaining lifetime: 14.0962 time units
+--- Chip Parallelism ---
+Num chips: 4
+Migrations: 0
+Chip load variance: 0
+================================
+Wear stats saved to results\before_after_comparison\ssdtrace_FLIN_with_wear_wear.csv
+Throughput (MB/s): 257.851
+Average latency (s): 0.020553
+Results saved to results\before_after_comparison\ssdtrace_FLIN_with_wear.csv
+Completed requests: 50000 in 23.5252s

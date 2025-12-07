@@ -1,0 +1,831 @@
+{
+  "results": [
+    {
+      "trace": "s01_uniform",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 8.104687499999978e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9999673604421724,
+          "slow": 0.9921145514099348
+        },
+        "drr": {
+          "lat": 0.9999673604421724,
+          "slow": 0.9921145514099348
+        },
+        "qfq": {
+          "lat": 0.9999736748486507,
+          "slow": 0.9876954642004082
+        },
+        "flin": {
+          "lat": 0.9999673604421724,
+          "slow": 0.9921145514099348
+        }
+      },
+      "best_latency": "qfq",
+      "best_slowdown": "rr",
+      "recommended": "qfq",
+      "reason": "latency"
+    },
+    {
+      "trace": "s02_size_8x",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 4.7480468749999936e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.5140225536016413,
+          "slow": 0.0019916921018170186
+        },
+        "drr": {
+          "lat": 0.8623335150267447,
+          "slow": 0.05977339448387878
+        },
+        "qfq": {
+          "lat": 0.497851213085401,
+          "slow": 0.030790487894829018
+        },
+        "flin": {
+          "lat": 0.9218771157826812,
+          "slow": 0.2595624349672284
+        }
+      },
+      "best_latency": "flin",
+      "best_slowdown": "flin",
+      "recommended": "flin",
+      "reason": "latency"
+    },
+    {
+      "trace": "s03_size_64x",
+      "features": {
+        "size_ratio": 64.0,
+        "rw_variance": 3.148000000000019e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.859673640357133,
+          "slow": 0.0006855376115602587
+        },
+        "drr": {
+          "lat": 0.9917654364054259,
+          "slow": 0.001344130529494398
+        },
+        "qfq": {
+          "lat": 0.4800810354133659,
+          "slow": 0.6500303487539649
+        },
+        "flin": {
+          "lat": 0.5782585012990016,
+          "slow": 0.013663145546291822
+        }
+      },
+      "best_latency": "drr",
+      "best_slowdown": "qfq",
+      "recommended": "drr",
+      "reason": "latency"
+    },
+    {
+      "trace": "s04_read_vs_write",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9507457185401308,
+          "slow": 0.031121090135081908
+        },
+        "drr": {
+          "lat": 0.4897749689357495,
+          "slow": 0.035075007790647275
+        },
+        "qfq": {
+          "lat": 0.47583411614196747,
+          "slow": 0.03146385395646101
+        },
+        "flin": {
+          "lat": 0.7929592829991672,
+          "slow": 0.1532294290022032
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "flin",
+      "recommended": "flin",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "s05_write_storm",
+      "features": {
+        "size_ratio": 32.0,
+        "rw_variance": 0.16773817187499998,
+        "has_pure_read": false,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.8880857900859842,
+          "slow": 0.00020917754977388506
+        },
+        "drr": {
+          "lat": 0.7489088066795236,
+          "slow": 0.1559651525796629
+        },
+        "qfq": {
+          "lat": 0.7243172840436953,
+          "slow": 0.05066782087834636
+        },
+        "flin": {
+          "lat": 0.7673347790492262,
+          "slow": 0.0018946073052685947
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "drr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "s06_simultaneous",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "metrics": {
+        "rr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "drr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "qfq": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "flin": {
+          "lat": 1.0,
+          "slow": 1.0
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "rr",
+      "recommended": "rr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "s07_mixed_sizes",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 3.357638888888879e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9999990545682174,
+          "slow": 0.0018933730398137927
+        },
+        "drr": {
+          "lat": 0.8602426857968043,
+          "slow": 0.00609445208318425
+        },
+        "qfq": {
+          "lat": 0.2524159534964909,
+          "slow": 0.005293572657329836
+        },
+        "flin": {
+          "lat": 0.7772431348947902,
+          "slow": 0.017013918582932636
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "flin",
+      "recommended": "rr",
+      "reason": "latency"
+    },
+    {
+      "trace": "s08_frequency_diff",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 5.658854166666674e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9995671472305675,
+          "slow": 0.7260383120502089
+        },
+        "drr": {
+          "lat": 0.9995671472305675,
+          "slow": 0.7260383120502089
+        },
+        "qfq": {
+          "lat": 0.9995671472305675,
+          "slow": 0.7260383120502089
+        },
+        "flin": {
+          "lat": 0.9995671472305675,
+          "slow": 0.7260383120502089
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "rr",
+      "recommended": "rr",
+      "reason": "latency"
+    },
+    {
+      "trace": "s09_read_heavy",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 1.538888888888894e-05,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9999805528746366,
+          "slow": 0.981301157457149
+        },
+        "drr": {
+          "lat": 0.9999805528746366,
+          "slow": 0.981301157457149
+        },
+        "qfq": {
+          "lat": 0.9999808599823674,
+          "slow": 0.9810722892499562
+        },
+        "flin": {
+          "lat": 0.9999805528746366,
+          "slow": 0.981301157457149
+        }
+      },
+      "best_latency": "qfq",
+      "best_slowdown": "rr",
+      "recommended": "rr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "s10_write_heavy",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 5.154687500000001e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9999906529356996,
+          "slow": 0.973044231826347
+        },
+        "drr": {
+          "lat": 0.9999906529356996,
+          "slow": 0.973044231826347
+        },
+        "qfq": {
+          "lat": 0.9999925086937516,
+          "slow": 0.9734897615858504
+        },
+        "flin": {
+          "lat": 0.9999906529356996,
+          "slow": 0.973044231826347
+        }
+      },
+      "best_latency": "qfq",
+      "best_slowdown": "qfq",
+      "recommended": "qfq",
+      "reason": "latency"
+    },
+    {
+      "trace": "contention_drr_size_gap",
+      "features": {
+        "size_ratio": 64.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.7204237752905076,
+          "slow": 0.003278637368807348
+        },
+        "drr": {
+          "lat": 0.5252462663369365,
+          "slow": 0.5526957539201812
+        },
+        "qfq": {
+          "lat": 0.5266414764002472,
+          "slow": 0.5233074085918322
+        },
+        "flin": {
+          "lat": 0.6681331911579554,
+          "slow": 0.08144832431984475
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "drr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "contention_flin_read_protect",
+      "features": {
+        "size_ratio": 32.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.5935464812772476,
+          "slow": 0.001162594232394595
+        },
+        "drr": {
+          "lat": 0.5014024561295928,
+          "slow": 0.07823783925903151
+        },
+        "qfq": {
+          "lat": 0.5014024561295928,
+          "slow": 0.07823783925903151
+        },
+        "flin": {
+          "lat": 0.5329619850453953,
+          "slow": 0.002186222793145323
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "drr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "contention_flin_write_storm",
+      "features": {
+        "size_ratio": 64.0,
+        "rw_variance": 0.1875,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.8113765888401802,
+          "slow": 0.00023719015231324462
+        },
+        "drr": {
+          "lat": 0.7506965291991634,
+          "slow": 0.02116060808013984
+        },
+        "qfq": {
+          "lat": 0.7508098780371512,
+          "slow": 0.018768828400920708
+        },
+        "flin": {
+          "lat": 0.7542180861829287,
+          "slow": 0.003612866248711705
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "drr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "contention_qfq_simultaneous",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "metrics": {
+        "rr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "drr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "qfq": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "flin": {
+          "lat": 1.0,
+          "slow": 1.0
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "rr",
+      "recommended": "rr",
+      "reason": "latency"
+    },
+    {
+      "trace": "contention_qfq_sized",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9999972588672248,
+          "slow": 0.12555956178513297
+        },
+        "drr": {
+          "lat": 0.9253742606224686,
+          "slow": 0.2747388991811309
+        },
+        "qfq": {
+          "lat": 0.7383648954702912,
+          "slow": 0.6085731930003142
+        },
+        "flin": {
+          "lat": 0.4882732540707254,
+          "slow": 0.4456672331171468
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "qfq",
+      "recommended": "qfq",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "contention_rr_uniform",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "drr": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "qfq": {
+          "lat": 1.0,
+          "slow": 1.0
+        },
+        "flin": {
+          "lat": 1.0,
+          "slow": 1.0
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "rr",
+      "recommended": "rr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "drr_v1_equal_bytes",
+      "features": {
+        "size_ratio": 64.0,
+        "rw_variance": 0.0001888702366863906,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.6667899811787427,
+          "slow": 0.0017634601659575692
+        },
+        "drr": {
+          "lat": 0.8433279280259898,
+          "slow": 0.006764022579232912
+        },
+        "qfq": {
+          "lat": 0.33293574634300865,
+          "slow": 0.10874419769569613
+        },
+        "flin": {
+          "lat": 0.8059202925609553,
+          "slow": 0.08336580154497086
+        }
+      },
+      "best_latency": "drr",
+      "best_slowdown": "qfq",
+      "recommended": "drr",
+      "reason": "latency"
+    },
+    {
+      "trace": "drr_v2_size_256x",
+      "features": {
+        "size_ratio": 256.0,
+        "rw_variance": 0.001688816406249998,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.8978569575387086,
+          "slow": 0.00024242547108390967
+        },
+        "drr": {
+          "lat": 0.9616452425125868,
+          "slow": 0.00032651701230818086
+        },
+        "qfq": {
+          "lat": 0.4817685018137997,
+          "slow": 0.11791464433810218
+        },
+        "flin": {
+          "lat": 0.5576143425583526,
+          "slow": 0.0059926935895774055
+        }
+      },
+      "best_latency": "drr",
+      "best_slowdown": "qfq",
+      "recommended": "drr",
+      "reason": "latency"
+    },
+    {
+      "trace": "drr_v3_scaled_competition",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 0.00020624187500000024,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.8623050244629875,
+          "slow": 0.06717520130143166
+        },
+        "drr": {
+          "lat": 0.5763745971702768,
+          "slow": 0.24387687800394825
+        },
+        "qfq": {
+          "lat": 0.45405021002357526,
+          "slow": 0.005350518869446993
+        },
+        "flin": {
+          "lat": 0.7237861950897948,
+          "slow": 0.11100846045737077
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "rr",
+      "reason": "latency"
+    },
+    {
+      "trace": "flin_v1_pure_rw",
+      "features": {
+        "size_ratio": 16.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9339763956568536,
+          "slow": 0.0005608059798950665
+        },
+        "drr": {
+          "lat": 0.7761650943426261,
+          "slow": 0.003205460948773028
+        },
+        "qfq": {
+          "lat": 0.4905570377090443,
+          "slow": 0.6314296653595305
+        },
+        "flin": {
+          "lat": 0.6687492570563596,
+          "slow": 0.003182314794329921
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "qfq",
+      "recommended": "qfq",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "flin_v2_write_storm",
+      "features": {
+        "size_ratio": 32.0,
+        "rw_variance": 0.1683165763888889,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.8622612052673606,
+          "slow": 0.00013193667881185848
+        },
+        "drr": {
+          "lat": 0.7483131831077021,
+          "slow": 0.1624448415076975
+        },
+        "qfq": {
+          "lat": 0.68670653958604,
+          "slow": 0.0468071913356404
+        },
+        "flin": {
+          "lat": 0.7610056614354934,
+          "slow": 0.001476911145637386
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "drr",
+      "recommended": "drr",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "flin_v3_gradient_rw",
+      "features": {
+        "size_ratio": 1.0,
+        "rw_variance": 0.12327068444444444,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.9868942792225709,
+          "slow": 0.6371870950404943
+        },
+        "drr": {
+          "lat": 0.9863750369267916,
+          "slow": 0.6369678634541219
+        },
+        "qfq": {
+          "lat": 0.9859841105394522,
+          "slow": 0.6375081142556211
+        },
+        "flin": {
+          "lat": 0.9882595578962924,
+          "slow": 0.8058745094102963
+        }
+      },
+      "best_latency": "flin",
+      "best_slowdown": "flin",
+      "recommended": "flin",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "flin_v4_burst_read",
+      "features": {
+        "size_ratio": 8.0,
+        "rw_variance": 0.15088680000000002,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.896637855496684,
+          "slow": 0.003502853985487816
+        },
+        "drr": {
+          "lat": 0.516104956964501,
+          "slow": 0.01076635020192258
+        },
+        "qfq": {
+          "lat": 0.31901487021575214,
+          "slow": 0.04000812928638737
+        },
+        "flin": {
+          "lat": 0.3015299538190673,
+          "slow": 0.020232778175987932
+        }
+      },
+      "best_latency": "rr",
+      "best_slowdown": "qfq",
+      "recommended": "qfq",
+      "reason": "slowdown"
+    },
+    {
+      "trace": "mixed_v1_cloud_storage",
+      "features": {
+        "size_ratio": 64.0,
+        "rw_variance": 0.03153317491319444,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.5917985911587967,
+          "slow": 0.0003400181700856949
+        },
+        "drr": {
+          "lat": 0.7267813046084571,
+          "slow": 0.0013611403522635534
+        },
+        "qfq": {
+          "lat": 0.28397918336369876,
+          "slow": 0.10262674207392425
+        },
+        "flin": {
+          "lat": 0.7080808530848832,
+          "slow": 0.026713919182579676
+        }
+      },
+      "best_latency": "drr",
+      "best_slowdown": "qfq",
+      "recommended": "drr",
+      "reason": "latency"
+    },
+    {
+      "trace": "mixed_v2_database",
+      "features": {
+        "size_ratio": 256.0,
+        "rw_variance": 0.21581992187500001,
+        "has_pure_read": false,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "metrics": {
+        "rr": {
+          "lat": 0.288490939471639,
+          "slow": 2.2859718344147755e-05
+        },
+        "drr": {
+          "lat": 0.754591015889234,
+          "slow": 0.000301607047085663
+        },
+        "qfq": {
+          "lat": 0.81086864235653,
+          "slow": 0.004043527891391665
+        },
+        "flin": {
+          "lat": 0.6641391549329188,
+          "slow": 0.008423878625992256
+        }
+      },
+      "best_latency": "qfq",
+      "best_slowdown": "flin",
+      "recommended": "flin",
+      "reason": "slowdown"
+    }
+  ],
+  "rules": {
+    "high_size_ratio": {
+      "algo": "drr",
+      "confidence": 0.5294117647058824,
+      "n": 17
+    },
+    "rw_mixed": {
+      "algo": "drr",
+      "confidence": 0.4444444444444444,
+      "n": 9
+    },
+    "pure_users": {
+      "algo": "drr",
+      "confidence": 0.35714285714285715,
+      "n": 14
+    },
+    "burst": {
+      "algo": "rr",
+      "confidence": 0.6666666666666666,
+      "n": 3
+    },
+    "simple": {
+      "algo": "rr",
+      "confidence": 0.7142857142857143,
+      "n": 7
+    }
+  }
+}

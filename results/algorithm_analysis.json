@@ -1,0 +1,911 @@
+{
+  "analyses": [
+    {
+      "trace": "s01_uniform",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 8.104687499999978e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "qfq",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999673604421724,
+          "slowdown": 0.9921145514099348
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999673604421724,
+          "slowdown": 0.9921145514099348
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999736748486507,
+          "slowdown": 0.9876954642004082
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999673604421724,
+          "slowdown": 0.9921145514099348
+        }
+      }
+    },
+    {
+      "trace": "s02_size_8x",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 8.0,
+        "rw_variance": 4.7480468749999936e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "flin",
+        "slowdown": "flin"
+      },
+      "overall_best": "drr",
+      "metrics": {
+        "rr": {
+          "request": 0.7352941176470589,
+          "byte": 0.9,
+          "latency": 0.5140225536016413,
+          "slowdown": 0.0019916921018170186
+        },
+        "drr": {
+          "request": 0.7352941176470589,
+          "byte": 0.9,
+          "latency": 0.8623335150267447,
+          "slowdown": 0.05977339448387878
+        },
+        "qfq": {
+          "request": 0.7352941176470589,
+          "byte": 0.9,
+          "latency": 0.497851213085401,
+          "slowdown": 0.030790487894829018
+        },
+        "flin": {
+          "request": 0.7352941176470589,
+          "byte": 0.9,
+          "latency": 0.9218771157826812,
+          "slowdown": 0.2595624349672284
+        }
+      }
+    },
+    {
+      "trace": "s03_size_64x",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 64.0,
+        "rw_variance": 3.148000000000019e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "drr",
+        "slowdown": "qfq"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.599009900990099,
+          "byte": 0.6525262154432793,
+          "latency": 0.859673640357133,
+          "slowdown": 0.0006855376115602587
+        },
+        "drr": {
+          "request": 0.599009900990099,
+          "byte": 0.6525262154432793,
+          "latency": 0.9917654364054259,
+          "slowdown": 0.001344130529494398
+        },
+        "qfq": {
+          "request": 0.599009900990099,
+          "byte": 0.6525262154432793,
+          "latency": 0.4800810354133659,
+          "slowdown": 0.6500303487539649
+        },
+        "flin": {
+          "request": 0.599009900990099,
+          "byte": 0.6525262154432793,
+          "latency": 0.5782585012990016,
+          "slowdown": 0.013663145546291822
+        }
+      }
+    },
+    {
+      "trace": "s04_read_vs_write",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 8.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "flin"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.9615384615384616,
+          "byte": 0.6811320754716981,
+          "latency": 0.9507457185401308,
+          "slowdown": 0.031121090135081908
+        },
+        "drr": {
+          "request": 0.9615384615384616,
+          "byte": 0.6811320754716981,
+          "latency": 0.4897749689357495,
+          "slowdown": 0.035075007790647275
+        },
+        "qfq": {
+          "request": 0.9615384615384616,
+          "byte": 0.6811320754716981,
+          "latency": 0.47583411614196747,
+          "slowdown": 0.03146385395646101
+        },
+        "flin": {
+          "request": 0.9615384615384616,
+          "byte": 0.6811320754716981,
+          "latency": 0.7929592829991672,
+          "slowdown": 0.1532294290022032
+        }
+      }
+    },
+    {
+      "trace": "s05_write_storm",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 32.0,
+        "rw_variance": 0.16773817187499998,
+        "has_pure_read": false,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "drr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.8175675675675675,
+          "byte": 0.2689754802436358,
+          "latency": 0.8880857900859842,
+          "slowdown": 0.00020917754977388506
+        },
+        "drr": {
+          "request": 0.8175675675675675,
+          "byte": 0.2689754802436358,
+          "latency": 0.7489088066795236,
+          "slowdown": 0.1559651525796629
+        },
+        "qfq": {
+          "request": 0.8175675675675675,
+          "byte": 0.2689754802436358,
+          "latency": 0.7243172840436953,
+          "slowdown": 0.05066782087834636
+        },
+        "flin": {
+          "request": 0.8175675675675675,
+          "byte": 0.2689754802436358,
+          "latency": 0.7673347790492262,
+          "slowdown": 0.0018946073052685947
+        }
+      }
+    },
+    {
+      "trace": "s06_simultaneous",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        }
+      }
+    },
+    {
+      "trace": "s07_mixed_sizes",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 8.0,
+        "rw_variance": 3.357638888888879e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "flin"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.9999990545682174,
+          "slowdown": 0.0018933730398137927
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.8602426857968043,
+          "slowdown": 0.00609445208318425
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.2524159534964909,
+          "slowdown": 0.005293572657329836
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.7772431348947902,
+          "slowdown": 0.017013918582932636
+        }
+      }
+    },
+    {
+      "trace": "s08_frequency_diff",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 5.658854166666674e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.6447368421052632,
+          "byte": 0.6447368421052632,
+          "latency": 0.9995671472305675,
+          "slowdown": 0.7260383120502089
+        },
+        "drr": {
+          "request": 0.6447368421052632,
+          "byte": 0.6447368421052632,
+          "latency": 0.9995671472305675,
+          "slowdown": 0.7260383120502089
+        },
+        "qfq": {
+          "request": 0.6447368421052632,
+          "byte": 0.6447368421052632,
+          "latency": 0.9995671472305675,
+          "slowdown": 0.7260383120502089
+        },
+        "flin": {
+          "request": 0.6447368421052632,
+          "byte": 0.6447368421052632,
+          "latency": 0.9995671472305675,
+          "slowdown": 0.7260383120502089
+        }
+      }
+    },
+    {
+      "trace": "s09_read_heavy",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 1.538888888888894e-05,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "qfq",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999805528746366,
+          "slowdown": 0.981301157457149
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999805528746366,
+          "slowdown": 0.981301157457149
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999808599823674,
+          "slowdown": 0.9810722892499562
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999805528746366,
+          "slowdown": 0.981301157457149
+        }
+      }
+    },
+    {
+      "trace": "s10_write_heavy",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 5.154687500000001e-05,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "qfq",
+        "slowdown": "qfq"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999906529356996,
+          "slowdown": 0.973044231826347
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999906529356996,
+          "slowdown": 0.973044231826347
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999925086937516,
+          "slowdown": 0.9734897615858504
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 0.9999906529356996,
+          "slowdown": 0.973044231826347
+        }
+      }
+    },
+    {
+      "trace": "contention_drr_size_gap",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 64.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "drr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.7352941176470589,
+          "byte": 0.5622568093385214,
+          "latency": 0.7204237752905076,
+          "slowdown": 0.003278637368807348
+        },
+        "drr": {
+          "request": 0.7352941176470589,
+          "byte": 0.5622568093385214,
+          "latency": 0.5252462663369365,
+          "slowdown": 0.5526957539201812
+        },
+        "qfq": {
+          "request": 0.7352941176470589,
+          "byte": 0.5622568093385214,
+          "latency": 0.5266414764002472,
+          "slowdown": 0.5233074085918322
+        },
+        "flin": {
+          "request": 0.7352941176470589,
+          "byte": 0.5622568093385214,
+          "latency": 0.6681331911579554,
+          "slowdown": 0.08144832431984475
+        }
+      }
+    },
+    {
+      "trace": "contention_flin_read_protect",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 32.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "drr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.6621621621621622,
+          "byte": 0.5052081920520819,
+          "latency": 0.5935464812772476,
+          "slowdown": 0.001162594232394595
+        },
+        "drr": {
+          "request": 0.6621621621621622,
+          "byte": 0.5052081920520819,
+          "latency": 0.5014024561295928,
+          "slowdown": 0.07823783925903151
+        },
+        "qfq": {
+          "request": 0.6621621621621622,
+          "byte": 0.5052081920520819,
+          "latency": 0.5014024561295928,
+          "slowdown": 0.07823783925903151
+        },
+        "flin": {
+          "request": 0.6621621621621622,
+          "byte": 0.5052081920520819,
+          "latency": 0.5329619850453953,
+          "slowdown": 0.002186222793145323
+        }
+      }
+    },
+    {
+      "trace": "contention_flin_write_storm",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 64.0,
+        "rw_variance": 0.1875,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "drr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.5085438335809807,
+          "byte": 0.2537593045130404,
+          "latency": 0.8113765888401802,
+          "slowdown": 0.00023719015231324462
+        },
+        "drr": {
+          "request": 0.5085438335809807,
+          "byte": 0.2537593045130404,
+          "latency": 0.7506965291991634,
+          "slowdown": 0.02116060808013984
+        },
+        "qfq": {
+          "request": 0.5085438335809807,
+          "byte": 0.2537593045130404,
+          "latency": 0.7508098780371512,
+          "slowdown": 0.018768828400920708
+        },
+        "flin": {
+          "request": 0.5085438335809807,
+          "byte": 0.2537593045130404,
+          "latency": 0.7542180861829287,
+          "slowdown": 0.003612866248711705
+        }
+      }
+    },
+    {
+      "trace": "contention_qfq_simultaneous",
+      "features": {
+        "num_users": 8,
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        }
+      }
+    },
+    {
+      "trace": "contention_qfq_sized",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 8.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": true
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "qfq"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.9999972588672248,
+          "slowdown": 0.12555956178513297
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.9253742606224686,
+          "slowdown": 0.2747388991811309
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.7383648954702912,
+          "slowdown": 0.6085731930003142
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 0.6617647058823529,
+          "latency": 0.4882732540707254,
+          "slowdown": 0.4456672331171468
+        }
+      }
+    },
+    {
+      "trace": "contention_rr_uniform",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 1.0,
+        "rw_variance": 0.0,
+        "has_pure_read": true,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "rr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "drr": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "qfq": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        },
+        "flin": {
+          "request": 1.0,
+          "byte": 1.0,
+          "latency": 1.0,
+          "slowdown": 1.0
+        }
+      }
+    },
+    {
+      "trace": "drr_v1_equal_bytes",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 64.0,
+        "rw_variance": 0.0001888702366863906,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "drr",
+        "slowdown": "qfq"
+      },
+      "overall_best": "drr",
+      "metrics": {
+        "rr": {
+          "request": 0.4134088630098501,
+          "byte": 0.9999995196160002,
+          "latency": 0.6667899811787427,
+          "slowdown": 0.0017634601659575692
+        },
+        "drr": {
+          "request": 0.4134088630098501,
+          "byte": 0.9999995196160002,
+          "latency": 0.8433279280259898,
+          "slowdown": 0.006764022579232912
+        },
+        "qfq": {
+          "request": 0.4134088630098501,
+          "byte": 0.9999995196160002,
+          "latency": 0.33293574634300865,
+          "slowdown": 0.10874419769569613
+        },
+        "flin": {
+          "request": 0.4134088630098501,
+          "byte": 0.9999995196160002,
+          "latency": 0.8059202925609553,
+          "slowdown": 0.08336580154497086
+        }
+      }
+    },
+    {
+      "trace": "drr_v2_size_256x",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 256.0,
+        "rw_variance": 0.001688816406249998,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "drr",
+        "slowdown": "qfq"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.5249843847595252,
+          "byte": 0.6525262154432793,
+          "latency": 0.8978569575387086,
+          "slowdown": 0.00024242547108390967
+        },
+        "drr": {
+          "request": 0.5249843847595252,
+          "byte": 0.6525262154432793,
+          "latency": 0.9616452425125868,
+          "slowdown": 0.00032651701230818086
+        },
+        "qfq": {
+          "request": 0.5249843847595252,
+          "byte": 0.6525262154432793,
+          "latency": 0.4817685018137997,
+          "slowdown": 0.11791464433810218
+        },
+        "flin": {
+          "request": 0.5249843847595252,
+          "byte": 0.6525262154432793,
+          "latency": 0.5576143425583526,
+          "slowdown": 0.0059926935895774055
+        }
+      }
+    },
+    {
+      "trace": "drr_v3_scaled_competition",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 8.0,
+        "rw_variance": 0.00020624187500000024,
+        "has_pure_read": false,
+        "has_pure_write": false,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "drr"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.6617647058823529,
+          "byte": 1.0,
+          "latency": 0.8623050244629875,
+          "slowdown": 0.06717520130143166
+        },
+        "drr": {
+          "request": 0.6617647058823529,
+          "byte": 1.0,
+          "latency": 0.5763745971702768,
+          "slowdown": 0.24387687800394825
+        },
+        "qfq": {
+          "request": 0.6617647058823529,
+          "byte": 1.0,
+          "latency": 0.45405021002357526,
+          "slowdown": 0.005350518869446993
+        },
+        "flin": {
+          "request": 0.6617647058823529,
+          "byte": 1.0,
+          "latency": 0.7237861950897948,
+          "slowdown": 0.11100846045737077
+        }
+      }
+    },
+    {
+      "trace": "flin_v1_pure_rw",
+      "features": {
+        "num_users": 4,
+        "size_ratio": 16.0,
+        "rw_variance": 0.25,
+        "has_pure_read": true,
+        "has_pure_write": true,
+        "has_burst": false
+      },
+      "best_for": {
+        "request": "rr",
+        "byte": "rr",
+        "latency": "rr",
+        "slowdown": "qfq"
+      },
+      "overall_best": "rr",
+      "metrics": {
+        "rr": {
+          "request": 0.8448275862068966,
+          "byte": 0.6525262154432793,
+          "latency": 0.9339763956568536,
+          "slowdown": 0.0005608059798950665
+        },
+        "drr": {
+          "request": 0.8448275862068966,
+          "byte": 0.6525262154432793,
+          "latency": 0.7761650943426261,
+          "slowdown": 0.003205460948773028
+        },
+        "qfq": {
+          "request": 0.8448275862068966,
+          "byte": 0.6525262154432793,
+          "latency": 0.4905570377090443,
+          "slowdown": 0.6314296653595305
+        },
+        "flin": {
+          "request": 0.8448275862068966,
+          "byte": 0.6525262154432793,
+          "latency": 0.6687492570563596,
+          "slowdown": 0.003182314794329921
+        }
+      }
+    }
+  ],
+  "model": {
+    "size_ratio_high": {
+      "recommended": "rr",
+      "confidence": 0.8461538461538461,
+      "sample_size": 13
+    },
+    "rw_variance_high": {
+      "recommended": "rr",
+      "confidence": 1.0,
+      "sample_size": 5
+    },
+    "pure_rw_users": {
+      "recommended": "rr",
+      "confidence": 1.0,
+      "sample_size": 4
+    },
+    "burst": {
+      "recommended": "rr",
+      "confidence": 1.0,
+      "sample_size": 3
+    },
+    "simple": {
+      "recommended": "rr",
+      "confidence": 1.0,
+      "sample_size": 7
+    }
+  }
+}

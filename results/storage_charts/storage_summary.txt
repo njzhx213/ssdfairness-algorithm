@@ -1,0 +1,51 @@
+==========================================================================================
+STORAGE TRACE COMPARISON: FLIN vs WEAR
+==========================================================================================
+
+============================================================
+  Storage Region 1 (2019-10)
+============================================================
+
+Metric                      FLIN (Before)    WEAR (After)     Improvement
+----------------------------------------------------------------------
+Wear CV                            1.8062          0.0722           96.0%
+Max Erase Count                       215              50           76.7%
+Min Erase Count                         0              30
+Erase Range                           215              20           90.7%
+Slowdown Fairness                  0.0429          0.1872          336.3%
+Avg Latency (ms)                    15.61           15.61
+
+============================================================
+  Storage Region 2 (2019-10)
+============================================================
+
+Metric                      FLIN (Before)    WEAR (After)     Improvement
+----------------------------------------------------------------------
+Wear CV                            1.7600          0.0400           97.7%
+Max Erase Count                       404              78           80.7%
+Min Erase Count                         0              64
+Erase Range                           404              14           96.5%
+Slowdown Fairness                  0.0596          0.1519          155.1%
+Avg Latency (ms)                    15.27           15.27
+
+============================================================
+  Storage Region 5 (2023-03)
+============================================================
+
+Metric                      FLIN (Before)    WEAR (After)     Improvement
+----------------------------------------------------------------------
+Wear CV                            1.8073          0.1148           93.6%
+Max Erase Count                       254              55           78.3%
+Min Erase Count                         0              31
+Erase Range                           254              24           90.6%
+Slowdown Fairness                  0.2154          0.2814           30.6%
+Avg Latency (ms)                    13.46           13.46
+
+==========================================================================================
+KEY FINDINGS:
+==========================================================================================
+
+• WEAR scheduler significantly reduces wear coefficient of variation
+• More uniform block erase distribution extends SSD lifetime
+• Performance (latency/throughput) remains unchanged
+• Slowdown fairness is maintained or improved

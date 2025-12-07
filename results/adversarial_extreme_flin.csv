@@ -1,0 +1,4 @@
+user_id,completed,avg_latency_s,avg_throughput_bytes_per_s,total_bytes
+0,780,0.00123976,3.30388e+06,3194880
+1,185,0.0238245,1.10031e+07,48496640
+2,250,0.00497384,1.31761e+07,16384000

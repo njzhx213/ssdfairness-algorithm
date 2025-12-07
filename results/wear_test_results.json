@@ -1,0 +1,79 @@
+[
+  {
+    "name": "冷数据均匀分布",
+    "passed": true,
+    "expected": "CV < 1.0",
+    "actual": "CV = 0.00",
+    "details": "Min=1, Max=1"
+  },
+  {
+    "name": "热数据集中处理",
+    "passed": true,
+    "expected": "Max > 2*Avg",
+    "actual": "Max=64, Avg=1.0",
+    "details": ""
+  },
+  {
+    "name": "Round-Robin 块分配",
+    "passed": true,
+    "expected": "Max - Min <= 1",
+    "actual": "Max=1, Min=1",
+    "details": ""
+  },
+  {
+    "name": "vs FLIN 公平性",
+    "passed": true,
+    "expected": "差异 < 10%",
+    "actual": "Wear=1.000, FLIN=1.000, 差异=0.000",
+    "details": ""
+  },
+  {
+    "name": "损耗均匀性优势",
+    "passed": true,
+    "expected": "CV < 1.0",
+    "actual": "Wear CV = 0.00",
+    "details": ""
+  },
+  {
+    "name": "高负载均匀性",
+    "passed": true,
+    "expected": "CV < 2.0",
+    "actual": "CV = 0.00, 总擦除 = 256",
+    "details": ""
+  },
+  {
+    "name": "突发负载处理",
+    "passed": true,
+    "expected": "热点数据被集中处理",
+    "actual": "Max=19, Total=19 (热点集中是预期行为)",
+    "details": ""
+  },
+  {
+    "name": "CV 计算正确性",
+    "passed": true,
+    "expected": "CV = stddev/avg",
+    "actual": "CV=0.0000, stddev/avg=0.0000",
+    "details": ""
+  },
+  {
+    "name": "总擦除计数一致性",
+    "passed": true,
+    "expected": "Total ≈ Avg * Blocks",
+    "actual": "Total=100, Avg*100=100",
+    "details": ""
+  },
+  {
+    "name": "[回归] 冷块分配 Bug",
+    "passed": true,
+    "expected": "Max - Min <= 1",
+    "actual": "Max=0, Min=0",
+    "details": ""
+  },
+  {
+    "name": "[回归] 首次写入误判 Bug",
+    "passed": true,
+    "expected": "Hot-flip = 0",
+    "actual": "Hot-flip = 0",
+    "details": ""
+  }
+]

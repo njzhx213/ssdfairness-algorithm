@@ -1,0 +1,23 @@
+Simulation complete.
+Fairness Index (combined): 0.138266
+Fairness Index (throughput): 0.00326455
+Fairness Index (latency): 0.273267
+
+=== Wear Leveling Statistics ===
+Total erases: 46337
+Min erase count: 0
+Max erase count: 281
+Avg erase count: 45.251
+Erase stddev: 80.6258
+Wear CV: 1.78175
+Est. remaining lifetime: 12224.7 time units
+--- Chip Parallelism ---
+Num chips: 4
+Migrations: 0
+Chip load variance: 0
+================================
+Wear stats saved to results\ppt_comparison\baleen_r1_qfq_wear.csv
+Throughput (MB/s): 0.829813
+Average latency (s): 0.0164453
+Results saved to results\ppt_comparison\baleen_r1_qfq.csv
+Completed requests: 50000 in 208333s

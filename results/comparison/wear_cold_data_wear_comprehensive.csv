@@ -1,0 +1,34 @@
+# SUMMARY METRICS
+metric,value
+simulation_time_s,0.00645271
+fairness_combined,0.999832
+fairness_throughput,1
+fairness_latency,0.999664
+num_users,4
+total_requests,2000
+total_bytes,8192000
+throughput_MBps,1210.73
+
+# WEAR LEVELING METRICS
+metric,value
+total_erases,0
+min_erase_count,0
+max_erase_count,0
+avg_erase_count,0
+erase_variance,0
+erase_stddev,0
+wear_cv,0
+erase_rate_per_s,0
+estimated_lifetime_s,-1
+num_blocks,256
+num_chips,4
+hot_flip_detected,2
+migration_count,0
+chip_load_variance,32760.8
+
+# PER-USER STATISTICS
+user_id,completed,avg_latency_s,avg_throughput_bytes_per_s,total_bytes
+0,500,3.27722e-05,1.24984e+08,2048000
+1,500,3.32862e-05,1.23054e+08,2048000
+2,500,3.19012e-05,1.28396e+08,2048000
+3,500,3.18784e-05,1.28488e+08,2048000

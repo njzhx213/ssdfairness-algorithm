@@ -1,0 +1,30 @@
+=== Wear-Aware Scheduler ===
+Blocks: 1024
+Max P/E cycles: 3000
+Hot threshold: 10
+Wear bias: 0.5
+============================
+
+Simulation complete.
+Fairness Index (combined): 0.138266
+Fairness Index (throughput): 0.00326455
+Fairness Index (latency): 0.273267
+
+=== Wear Leveling Statistics ===
+Total erases: 46043
+Min erase count: 40
+Max erase count: 56
+Avg erase count: 44.9639
+Erase stddev: 2.88816
+Wear CV: 0.0642329
+Est. remaining lifetime: 13320.9 time units
+--- Chip Parallelism ---
+Num chips: 4
+Migrations: 12
+Chip load variance: 38137.7
+================================
+Wear stats saved to results\before_after_comparison\baleen_AFTER_wear_wear.csv
+Throughput (MB/s): 0.829813
+Average latency (s): 0.0164453
+Results saved to results\before_after_comparison\baleen_AFTER_wear.csv
+Completed requests: 50000 in 208333s

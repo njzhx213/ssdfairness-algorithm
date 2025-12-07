@@ -1,0 +1,30 @@
+Simulation complete.
+Fairness Index (combined): 0.15519
+Fairness Index (throughput): 0.00380453
+Fairness Index (latency): 0.306576
+
+=== Slowdown Fairness (FLIN) ===
+Min slowdown: 0.393745
+Max slowdown: 9.17733
+Avg slowdown: 1.53403
+Slowdown Fairness (min/max): 0.0429041
+================================
+
+=== Wear Leveling Statistics ===
+Total erases: 34268
+Min erase count: 0
+Max erase count: 215
+Avg erase count: 33.4648
+Erase stddev: 60.4444
+Wear CV: 1.80621
+Est. remaining lifetime: 1585.78 time units
+--- Chip Parallelism ---
+Num chips: 4
+Migrations: 0
+Chip load variance: 0
+================================
+Wear stats saved to results\storage_comparison\storage_region1_50k_flin_wear.csv
+Throughput (MB/s): 8.35886
+Average latency (s): 0.015606
+Results saved to results\storage_comparison\storage_region1_50k_flin.csv
+Completed requests: 50000 in 19512.2s

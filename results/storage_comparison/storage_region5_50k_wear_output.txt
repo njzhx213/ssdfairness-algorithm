@@ -1,0 +1,37 @@
+=== Wear-Aware Scheduler ===
+Blocks: 1024
+Max P/E cycles: 3000
+Hot threshold: 10
+Wear bias: 0.5
+============================
+
+Simulation complete.
+Fairness Index (combined): 0.0680356
+Fairness Index (throughput): 0.128499
+Fairness Index (latency): 0.00757171
+
+=== Slowdown Fairness (FLIN) ===
+Min slowdown: 0.715682
+Max slowdown: 2.54343
+Avg slowdown: 1.29969
+Slowdown Fairness (min/max): 0.281385
+================================
+
+=== Wear Leveling Statistics ===
+Total erases: 36799
+Min erase count: 31
+Max erase count: 55
+Avg erase count: 35.9365
+Erase stddev: 4.1251
+Wear CV: 0.114789
+Est. remaining lifetime: 1269.11 time units
+--- Chip Parallelism ---
+Num chips: 4
+Migrations: 13
+Chip load variance: 6.87802e+07
+================================
+Wear stats saved to results\storage_comparison\storage_region5_50k_wear_wear.csv
+Throughput (MB/s): 9.03874
+Average latency (s): 0.0134642
+Results saved to results\storage_comparison\storage_region5_50k_wear.csv
+Completed requests: 50000 in 15858s
