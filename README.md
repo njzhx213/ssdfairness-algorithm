@@ -16,7 +16,8 @@ An educational C++17 simulator for experimenting with multi-tenant Solid-State D
 8. [Metrics & Outputs](#metrics--outputs)  
 9. [Real-World Traces](#real-world-traces)  
 10. [Testing & Automation](#testing--automation)  
-11. [Extending the Simulator](#extending-the-simulator)
+11. [Extending the Simulator](#extending-the-simulator)  
+12. [MQSim Industrial Simulator Evaluation](#mqsim-industrial-simulator-evaluation)
 
 ---
 
@@ -407,3 +408,41 @@ Issues and pull requests are welcome. When contributing:
 3. Follow the existing code style.
 
 Enjoy experimenting with SSD fairness algorithms!
+
+---
+
+## MQSim Industrial Simulator Evaluation
+
+In addition to our lightweight C++ simulator, we have integrated the Wear-Aware scheduling algorithm into **MQSim**, an industry-standard SSD simulator published at FAST 2018. This provides validation of our algorithm in a realistic, full-featured SSD simulation environment.
+
+### Key Features
+
+The MQSim integration includes:
+
+1. **FTL-Level Hot/Cold Data Classification**: EWMA-based write frequency tracking per LPA
+2. **Wear-Aware Block Allocation**: Hot data → high-wear blocks, cold data → low-wear blocks
+3. **Wear-Aware GC Policy**: Garbage collection that considers both invalid pages and erase counts
+4. **TSU-Level Wear-Biased Scheduling**: Transaction scheduling with wear awareness
+
+### Experimental Results
+
+Tested with **Meta Tectonic storage traces** across 6 regions:
+
+| Metric | Improvement |
+|--------|-------------|
+| **Wear CV** | -48% (more uniform wear distribution) |
+| **Max Block Erase** | -73% (extended SSD lifetime) |
+| **Slowdown Fairness** | No degradation |
+
+### Usage
+
+See the [MQSim/WEAR_AWARE_README.md](MQSim/WEAR_AWARE_README.md) for detailed documentation on:
+- Building and running MQSim with wear-aware features
+- Configuration options
+- Trace conversion utilities
+- Experimental reproduction
+
+### Reference
+
+The base MQSim simulator is from:
+> Tavakkol et al., "MQSim: A Framework for Enabling Realistic Studies of Modern Multi-Queue SSD Devices", FAST 2018

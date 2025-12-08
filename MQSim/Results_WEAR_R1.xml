@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<MQSim_Results>
+	<Host>
+		<Host.IO_Flow>
+				 <Name>Host.IO_Flow.Trace.traces/region1_tectonic.trace</Name>
+				 <Request_Count>4500000</Request_Count>
+				 <Read_Request_Count>1329930</Read_Request_Count>
+				 <Write_Request_Count>3170070</Write_Request_Count>
+				 <IOPS>2.480794</IOPS>
+				 <IOPS_Read>0.733174</IOPS_Read>
+				 <IOPS_Write>1.747620</IOPS_Write>
+				 <Bytes_Transferred>589824000000.000000</Bytes_Transferred>
+				 <Bytes_Transferred_Read>174316584960.000000</Bytes_Transferred_Read>
+				 <Bytes_Transferred_Write>415507415040.000000</Bytes_Transferred_Write>
+				 <Bandwidth>325162.596292</Bandwidth>
+				 <Bandwidth_Read>96098.553708</Bandwidth_Read>
+				 <Bandwidth_Write>229064.042584</Bandwidth_Write>
+				 <Device_Response_Time>321</Device_Response_Time>
+				 <Min_Device_Response_Time>164</Min_Device_Response_Time>
+				 <Max_Device_Response_Time>16043</Max_Device_Response_Time>
+				 <End_to_End_Request_Delay>2047726079</End_to_End_Request_Delay>
+				 <Min_End_to_End_Request_Delay>164</Min_End_to_End_Request_Delay>
+				 <Max_End_to_End_Request_Delay>2216524655</Max_End_to_End_Request_Delay>
+		</Host.IO_Flow>
+	</Host>
+	<SSDDevice>
+		<SSDDevice.HostInterface>
+				 <Name>SSDDevice.HostInterface</Name>
+			<SSDDevice.IO_Stream>
+					 <Stream_ID>0</Stream_ID>
+					 <Average_Read_Transaction_Turnaround_Time>88</Average_Read_Transaction_Turnaround_Time>
+					 <Average_Read_Transaction_Execution_Time>59</Average_Read_Transaction_Execution_Time>
+					 <Average_Read_Transaction_Transfer_Time>19</Average_Read_Transaction_Transfer_Time>
+					 <Average_Read_Transaction_Waiting_Time>10</Average_Read_Transaction_Waiting_Time>
+					 <Average_Write_Transaction_Turnaround_Time>483</Average_Write_Transaction_Turnaround_Time>
+					 <Average_Write_Transaction_Execution_Time>459</Average_Write_Transaction_Execution_Time>
+					 <Average_Write_Transaction_Transfer_Time>15</Average_Write_Transaction_Transfer_Time>
+					 <Average_Write_Transaction_Waiting_Time>9</Average_Write_Transaction_Waiting_Time>
+			</SSDDevice.IO_Stream>
+		</SSDDevice.HostInterface>
+		<SSDDevice.FTL Issued_Flash_Read_CMD="16804469" Issued_Flash_Interleaved_Read_CMD="0" Issued_Flash_Multiplane_Read_CMD="0" Issued_Flash_Copyback_Read_CMD="0" Issued_Flash_Multiplane_Copyback_Read_CMD="0" Issued_Flash_Program_CMD="31067904" Issued_Flash_Interleaved_Program_CMD="0" Issued_Flash_Multiplane_Program_CMD="0" Issued_Flash_Interleaved_Multiplane_Program_CMD="0" Issued_Flash_Copyback_Program_CMD="0" Issued_Flash_Multiplane_Copyback_Program_CMD="0" Issued_Flash_Erase_CMD="35024" Issued_Flash_Interleaved_Erase_CMD="0" Issued_Flash_Multiplane_Erase_CMD="0" Issued_Flash_Interleaved_Multiplane_Erase_CMD="0" Issued_Flash_Suspend_Program_CMD="0" Issued_Flash_Suspend_Erase_CMD="0" Issued_Flash_Read_CMD_For_Mapping="157" Issued_Flash_Program_CMD_For_Mapping="0" CMT_Hits="47869736" CMT_Hits_For_Read="16803320" CMT_Hits_For_Write="31066416" CMT_Misses="0" CMT_Misses_For_Read="992" CMT_Misses_For_Write="1488" Total_CMT_Queries="47872216" Total_CMT_Queries_For_Reads="16804312" Total_CMT_Queries_For_Writes="31067904" Total_GC_Executions="35024" Average_Page_Movement_For_GC="0.000000" Total_WL_Executions="0" Average_Page_Movement_For_WL="-nan(ind)"/>
+		<SSDDevice.BlockManager>
+				 <Total_Block_Erases>35024</Total_Block_Erases>
+				 <Max_Block_Erase_Count>2</Max_Block_Erase_Count>
+				 <Min_Block_Erase_Count>0</Min_Block_Erase_Count>
+				 <Mean_Block_Erase_Count>0.133606</Mean_Block_Erase_Count>
+				 <Erase_StdDev>0.382297</Erase_StdDev>
+				 <Erase_CV_Percent>286.137609</Erase_CV_Percent>
+		</SSDDevice.BlockManager>
+		<SSDDevice.TSU_WearAware>
+				 <Type>WEAR_AWARE</Type>
+				 <Wear_Bias>0.500000</Wear_Bias>
+				 <Hot_Cold_Threshold>0.001000</Hot_Cold_Threshold>
+				 <Total_Erase_Count>520432</Total_Erase_Count>
+				 <Max_Erase_Count>22732</Max_Erase_Count>
+				 <Min_Erase_Count>1</Min_Erase_Count>
+				 <Avg_Erase_Count>16263.500000</Avg_Erase_Count>
+				 <Erase_Count_Spread>22731</Erase_Count_Spread>
+				 <Wear_Distribution_CV>17.846873</Wear_Distribution_CV>
+		</SSDDevice.TSU_WearAware>
+		<SSDDevice.FlashChips ID="@0@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@0@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@0@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@0@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@1@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@1@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@1@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@1@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@2@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@2@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@2@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@2@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@3@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@3@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@3@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@3@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@4@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@4@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@4@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@4@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@5@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@5@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@5@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@5@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@6@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@6@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@6@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@6@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@7@0" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@7@1" Fraction_of_Time_in_Execution="0.000635" Fraction_of_Time_in_DataXfer="0.000029" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999971"/>
+		<SSDDevice.FlashChips ID="@7@2" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+		<SSDDevice.FlashChips ID="@7@3" Fraction_of_Time_in_Execution="0.000216" Fraction_of_Time_in_DataXfer="0.000012" Fraction_of_Time_in_DataXfer_and_Execution="0.000000" Fraction_of_Time_Idle="0.999988"/>
+	</SSDDevice>
+</MQSim_Results>
