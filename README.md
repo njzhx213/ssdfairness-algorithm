@@ -1,6 +1,7 @@
-# SSD Fairness Simulator Haoxiong Zhang
+# SSD Fairness Simulator 
 
 An educational C++17 simulator for experimenting with multi-tenant Solid-State Drive (SSD) schedulers. The simulator ingests trace files, feeds requests through pluggable scheduling policies, models a multi-channel SSD, and reports fairness/latency/wear metrics.
+By Haoxiong Zhang's Group
 
 ---
 
